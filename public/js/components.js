@@ -1,0 +1,126 @@
+// 결과 화면에서 반복해 쓰는 작은 조각들.
+import { escapeHtml, weekLabel, personaOf, snapshotOf } from './format.js';
+
+export function trafficLight(level) {
+  const on = (n) => (level === n ? ` class="on-${n}"` : '');
+  return `<div class="traffic" aria-hidden="true"><span${on('red')}></span><span${on('yellow')}></span><span${on('green')}></span></div>`;
+}
+
+export function metricLine(label, value) {
+  return `<div class="effect-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
+}
+
+export function jumpNav(data, rivalData) {
+  const row = (brand, anchor) => `<div class="jump-row"><strong>${escapeHtml(brand)}</strong>
+    <button type="button" data-jump="one-page-report">정리</button>
+    <button type="button" data-jump="customer-question">손님 질문</button>
+    <button type="button" data-jump="${anchor}-questions">빠진 질문</button>
+    <button type="button" class="expert-jump" data-jump="${anchor}-ai">AI별</button>
+    <button type="button" data-jump="${anchor}-prescription">먼저 할 일</button>
+    <button type="button" data-jump="${anchor}-effect">변화</button></div>`;
+  return `<nav class="jump-nav" aria-label="진단 결과 바로가기">${row(data.brand, 'main')}${rivalData && rivalData.found ? row(rivalData.brand, 'rival') : ''}</nav>`;
+}
+
+export function summaryText(data, rivalData) {
+  const snap = snapshotOf(data);
+  const lines = [
+    `${data.brand} AI 추천 진단서`,
+    `${personaOf(data)} · ${data.grade.label}`,
+    `나온 비율 ${Math.round(data.inclusionRate * 100)}% · 가장 좋은 순위 ${snap.bestRank ? `${snap.bestCategory} ${snap.bestRank}위` : '없음'} · 안 나오는 질문 ${snap.missingCount == null ? '확인 중' : `${snap.missingCount}개`}`,
+  ];
+  if ((data.missingQuestions || [])[0]) lines.push(`먼저 채울 질문: “${data.missingQuestions[0].text}”`);
+  if ((data.prescriptions || [])[0]) lines.push(`이번 주 할 일: ${data.prescriptions[0].title}`);
+  if (rivalData && rivalData.found) lines.push(`vs ${rivalData.brand}: 나온 비율 ${Math.round(rivalData.inclusionRate * 100)}%`);
+  lines.push(`${data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · ` : ''}출처: GenRank.com`);
+  lines.push(location.href);
+  return lines.join('\n');
+}
+
+export function onePageReport(data, rivalData) {
+  const snap = snapshotOf(data);
+  const missing = (data.missingQuestions || []).slice(0, 2);
+  const actions = (data.prescriptions || []).slice(0, 3);
+  return `<article class="card one-page-report" id="one-page-report">
+    <div class="report-head"><div><p class="report-kicker">한 장 정리</p>
+      <h2>${escapeHtml(data.brand)} 결과 한눈에 보기</h2></div>
+      <button type="button" class="report-print" id="print-report">인쇄·PDF 저장</button></div>
+    <p class="report-conclusion"><strong>${escapeHtml(personaOf(data))}</strong> · ${escapeHtml(data.headline || data.grade.label)}</p>
+    <div class="report-numbers">
+      <div><span>AI 답에 나온 비율</span><strong>${Math.round(data.inclusionRate * 100)}%</strong></div>
+      <div><span>가장 좋은 순위</span><strong>${snap.bestRank ? `${snap.bestRank}위` : '없음'}</strong></div>
+      <div><span>안 나오는 질문</span><strong>${snap.missingCount == null ? '확인 중' : `${snap.missingCount}개`}</strong></div>
+      <div><span>먼저 챙길 AI</span><strong>${snap.weakestAi ? escapeHtml(snap.weakestAi.label) : '없음'}</strong></div>
+    </div>
+    <div class="report-columns">
+      <section><h3>아직 안 나오는 질문</h3>${missing.length ? `<ul>${missing.map((q) => `<li>“${escapeHtml(q.text)}”</li>`).join('')}</ul>` : '<p>빠진 질문이 없어요.</p>'}</section>
+      <section><h3>먼저 할 일 3가지</h3><ol>${actions.map((a) => `<li>${escapeHtml(a.title)}</li>`).join('')}</ol></section>
+    </div>
+    ${rivalData && rivalData.found ? `<p class="report-rival">${escapeHtml(rivalData.brand)}와 비교하면 나온 비율은 ${Math.round(data.inclusionRate * 100)}% 대 ${Math.round(rivalData.inclusionRate * 100)}%예요.</p>` : ''}
+    <p class="report-foot">${data.weekStart ? `${escapeHtml(weekLabel(data.weekStart))} 주 확인 · ` : ''}${data.nextWeekStart ? `다음 확인은 ${escapeHtml(weekLabel(data.nextWeekStart))} 주 · ` : ''}출처: GenRank.com</p>
+  </article>`;
+}
+
+
+const QUESTION_STOP_WORDS = new Set(['추천', '추천해', '맛있는', '어디', '좋은', '가장', '가게', '해줘', '중에', '거', '것']);
+function questionTokens(text) {
+  return [...new Set(String(text || '').toLowerCase().replace(/[?.,!]/g, ' ').split(/\s+/)
+    .map((word) => word.replace(/(은|는|이|가|을|를|에|에서|으로|로|와|과)$/, ''))
+    .filter((word) => word.length >= 2 && !QUESTION_STOP_WORDS.has(word)))];
+}
+export function matchCustomerQuestion(data, query) {
+  const queryTokens = questionTokens(query);
+  const candidates = [
+    ...(data.appearedQuestions || data.topQuestions || []).map((q) => ({ ...q, state: 'appears' })),
+    ...(data.missingQuestions || []).map((q) => ({ ...q, state: 'missing' })),
+    ...(data.unrelatedQuestions || []).map((q) => ({ ...q, state: 'unrelated' })),
+  ];
+  let best = null;
+  for (const candidate of candidates) {
+    const tokens = questionTokens(candidate.text);
+    const overlap = queryTokens.filter((token) => tokens.some((t) => t.includes(token) || token.includes(t)));
+    const score = queryTokens.length ? overlap.length / queryTokens.length : 0;
+    if (!best || score > best.score) best = { ...candidate, score, overlap };
+  }
+  return best && best.score >= 0.34 ? best : null;
+}
+export function customerQuestionCard(data) {
+  const examples = [...(data.missingQuestions || []), ...(data.appearedQuestions || [])].slice(0, 3);
+  return `<article class="card customer-question-card" id="customer-question">
+    <p class="report-kicker">이름 진단에서 한 걸음 더</p>
+    <h2>손님 질문으로 시험해 보기</h2>
+    <p class="card-help">손님이 실제로 물을 법한 말을 넣어 보세요. 실제 확인한 질문 중 가장 가까운 것과 맞춰, 지금 나오는지 안 나오는지 알려 드려요.</p>
+    <div class="customer-question-form">
+      <input id="customer-question-input" type="text" maxlength="100" placeholder="예: 산미 적고 고소한 원두 추천해 줘" aria-label="손님 질문">
+      <button type="button" id="customer-question-button">시험하기</button>
+    </div>
+    ${examples.length ? `<div class="tag-list customer-examples">${examples.map((q) => `<button type="button" class="chip" data-customer-example="${escapeHtml(q.text)}">${escapeHtml(q.text)}</button>`).join('')}</div>` : ''}
+    <div id="customer-question-result" aria-live="polite"></div>
+  </article>`;
+}
+export function questionBattle(a, b) {
+  const aAppears = new Map((a.appearedQuestions || []).map((q) => [q.slug, q]));
+  const bAppears = new Map((b.appearedQuestions || []).map((q) => [q.slug, q]));
+  const aMissing = new Map((a.missingQuestions || []).map((q) => [q.slug, q]));
+  const bMissing = new Map((b.missingQuestions || []).map((q) => [q.slug, q]));
+  const lost = [...aMissing.values()].filter((q) => bAppears.has(q.slug));
+  const kept = [...aAppears.values()].filter((q) => bMissing.has(q.slug));
+  if (!lost.length && !kept.length) return '';
+  const list = (items, empty) => items.length
+    ? `<ul>${items.slice(0, 3).map((q) => `<li>“${escapeHtml(q.text)}”</li>`).join('')}</ul>`
+    : `<p>${empty}</p>`;
+  return `<div class="question-battle">
+    <h3>질문 자리 싸움</h3>
+    <div class="report-columns">
+      <section><h4>${escapeHtml(b.brand)}는 나오고 ${escapeHtml(a.brand)}는 빠진 자리</h4>${list(lost, '확인된 빼앗긴 자리가 없어요.')}</section>
+      <section><h4>${escapeHtml(a.brand)}만 지키는 자리</h4>${list(kept, '확인된 지키는 자리가 없어요.')}</section>
+    </div>
+  </div>`;
+}
+
+
+export function modeSwitch(mode) {
+  return `<div class="mode-switch" role="group" aria-label="보기 방식">
+    <button type="button" data-view-mode="easy" aria-pressed="${mode === 'easy'}">쉽게 보기<span>결론과 할 일만</span></button>
+    <button type="button" data-view-mode="expert" aria-pressed="${mode === 'expert'}">자세히 보기<span>숫자와 근거까지</span></button>
+  </div>`;
+}
