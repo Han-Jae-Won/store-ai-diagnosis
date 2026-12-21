@@ -1,6 +1,6 @@
 import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
-import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, contentPackCard, contentPackItems, questionBattle, modeSwitch } from './js/components.js';
+import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, contentPackCard, contentPackItems, questionBattle, modeSwitch, seatCard, challengeHtml, challengeText } from './js/components.js';
 
 const form = document.getElementById('search-form');
 const input = document.getElementById('query');
@@ -27,7 +27,7 @@ function showError(message, retry) {
 async function fetchDiagnosis(query) {
   let response;
   try {
-    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=4`, {
+    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=5`, {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {
@@ -361,7 +361,7 @@ function render(data, rivalData, options = {}) {
   sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
-  let html = modeSwitch(viewMode) + customerQuestionCard(data) + contentPackCard(data) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);
+  let html = seatCard(data) + modeSwitch(viewMode) + customerQuestionCard(data) + contentPackCard(data) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);
   if (rivalData && rivalData.found) {
     html += compareCard(data, rivalData) + headCard(rivalData);
     html += detailSection(data, true, 'main') + detailSection(rivalData, true, 'rival');
@@ -370,15 +370,29 @@ function render(data, rivalData, options = {}) {
     html += detailSection(data, false, 'main');
   }
   html += `<button type="button" id="back-to-top" class="back-to-top" aria-label="맨 위로 이동">↑ 맨 위</button><div class="share-row">
-    <button type="button" id="share-image">진단서 이미지로 저장·공유</button>
+    <button type="button" id="share-image">결과 이미지로 저장·공유</button>
     <button type="button" id="copy-summary">요약 복사</button>
     <button type="button" id="copy-link">결과 주소 복사</button>
-    <button type="button" id="again">다른 가게 진단하기</button></div>
+    <button type="button" id="again">다른 가게 자리 보기</button></div>
     <p class="trend-caption" style="text-align:center">함께 나오는 가게와 비교하려면 맨 위에서 “함께 나오는 가게와 나란히 비교하기”를 눌러 표시하세요.</p>`;
   resultBox.innerHTML = html;
   statusBox.hidden = true; resultBox.hidden = false;
   if (!options.preserveScroll) resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   bindActionPlans(data, rivalData);
+  document.querySelectorAll('[data-seat-pick]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const seat = (data.seats || [])[Number(button.dataset.seatPick)];
+      const box = document.getElementById('challenge-box');
+      if (!seat || !box) return;
+      box.innerHTML = challengeHtml(data, seat);
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const copy = box.querySelector('[data-copy-challenge]');
+      if (copy) copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(challengeText(data, seat)); copy.textContent = '도전장 복사됐어요'; }
+        catch { copy.textContent = '복사에 실패했어요'; }
+      });
+    });
+  });
   document.getElementById('print-report').addEventListener('click', () => window.print());
   document.querySelectorAll('[data-copy-pack]').forEach((button) => {
     button.addEventListener('click', async () => {
@@ -460,7 +474,7 @@ function downloadCard(data, rivalData) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
   x.fillStyle = '#f7f5f0'; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = '#17202b'; x.font = '700 44px sans-serif'; x.fillText('AI 추천 진단서', 72, 110);
+  x.fillStyle = '#17202b'; x.font = '700 44px sans-serif'; x.fillText('이번 주 빈 의자', 72, 110);
   x.font = '800 76px sans-serif'; x.fillText(data.brand, 72, 215);
   const color = { green: '#1d9e6b', yellow: '#b57f00', red: '#d84a3a' }[data.grade.level];
   x.fillStyle = color; x.beginPath(); x.arc(110, 300, 34, 0, 7); x.fill();
@@ -482,9 +496,9 @@ function downloadCard(data, rivalData) {
   x.fillText(`${data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · ` : ''}출처: GenRank.com`, 72, 1240);
   x.fillText(location.host, 72, 1295);
   c.toBlob(async (blob) => {
-    const file = new File([blob], `${data.brand}-AI진단서.png`, { type: 'image/png' });
+    const file = new File([blob], `${data.brand}-빈의자.png`, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: `${data.brand} AI 추천 진단서` }); return; } catch { /* 저장으로 전환 */ }
+      try { await navigator.share({ files: [file], title: `${data.brand}의 빈 의자` }); return; } catch { /* 저장으로 전환 */ }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     URL.revokeObjectURL(a.href);

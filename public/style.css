@@ -560,3 +560,30 @@ button:active { transform: scale(.98); }
 .help-body summary { font-weight:800; cursor:pointer; }
 .help-body details p { margin:8px 0 0; color:var(--muted); }
 .help-source { margin:18px 0 0; color:var(--muted); font-size:14px; }
+
+/* 빈 의자 */
+.seat-card { border:2px solid #f0c36d; background:linear-gradient(180deg,#fffaf0,#fff); }
+.seat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.seat { display:grid; align-content:start; gap:8px; padding:16px; border:1px solid var(--line); border-radius:16px; background:#fff; }
+.seat-empty { border-color:#f0c36d; background:#fff8e8; }
+.seat-shaking { border-color:#c9d8f2; background:#f7faff; }
+.seat-ours { border-color:#bcd8ca; background:#f3fbf6; }
+.seat-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.seat-state { padding:5px 10px; border-radius:999px; background:#17202b; color:#fff; font-size:12.5px; font-weight:900; }
+.seat-empty .seat-state { background:#b57f00; }
+.seat-shaking .seat-state { background:#2456a6; }
+.seat-ours .seat-state { background:var(--accent); }
+.seat-chair { font-size:30px; line-height:1; }
+.seat h3 { margin:0; font-size:18px; line-height:1.45; overflow-wrap:anywhere; }
+.seat p { margin:0 !important; }
+.seat-meta { color:var(--muted); font-size:13.5px; overflow-wrap:anywhere; }
+.seat-pick { min-height:48px; margin-top:4px; padding:11px 14px; border:0; border-radius:12px; background:#17202b; color:#fff; font:inherit; font-weight:900; cursor:pointer; }
+.seat-empty .seat-pick { background:#b57f00; }
+.seat-shaking .seat-pick { background:#2456a6; }
+.seat-ours .seat-pick { background:var(--accent); }
+.challenge { margin-top:16px; padding:18px; border:2px dashed #b57f00; border-radius:16px; background:#fffdf6; }
+.challenge h3 { margin:0 0 6px; font-size:21px; }
+.challenge-question { font-size:18px; font-weight:800; }
+.challenge ol { margin:12px 0; padding-left:22px; }
+.challenge li { margin:7px 0; }
+@media (max-width:760px) { .seat-grid { grid-template-columns:1fr; } }
