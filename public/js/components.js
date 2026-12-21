@@ -156,7 +156,7 @@ export function challengeStamp(data) {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('seat-challenge') || 'null'); } catch { saved = null; }
   if (!saved || saved.brand !== data.brand) return '';
-  const appeared = (data.appearedQuestions || []).some((q) => q.slug === saved.slug);
+  const appeared = [...(data.seats || []), ...(data.allSeats || [])].some((q) => q.slug === saved.slug && (q.ourCount || 0) > 0);
   const sameWeek = saved.weekStart && saved.weekStart === data.weekStart;
   const stamp = appeared ? '찾았어요' : sameWeek ? '찾는 중' : '아직 못 찾았어요';
   const note = appeared
