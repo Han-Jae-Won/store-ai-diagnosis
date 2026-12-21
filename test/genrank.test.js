@@ -143,7 +143,7 @@ test('프릳츠처럼 캡슐·편의점 질문은 가게와 먼 질문으로 뺀
   assert.equal(result.unrelated.length, 2);
 });
 
-test('빈 의자는 실제 답변에서 주인 몫이 낮은 질문을 먼저 고른다', () => {
+test('실종 전단은 실제 답변에서 주인 몫이 낮은 질문을 먼저 고른다', () => {
   const { buildSeats } = require('../lib/seats');
   const response = (names, domain) => ({
     model_id: 'm1',
@@ -174,7 +174,7 @@ test('빈 의자는 실제 답변에서 주인 몫이 낮은 질문을 먼저 �
   assert.equal(result.summary.solid, 1);
   assert.equal(result.summary.ours, 1);
   assert.equal(result.seats[0].slug, 'empty');
-  assert.equal(result.seats[0].stateLabel, '빈 자리');
+  assert.equal(result.seats[0].stateLabel, '주인 없는 추천');
   assert.equal(result.seats[0].topShare, 0.25);
   assert.deepEqual(result.seats[0].topDomains, [{ domain: 'blog.naver.com', count: 1 }]);
 });

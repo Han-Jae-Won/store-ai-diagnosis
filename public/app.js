@@ -27,7 +27,7 @@ function showError(message, retry) {
 async function fetchDiagnosis(query) {
   let response;
   try {
-    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=9`, {
+    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=10`, {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {
@@ -391,7 +391,7 @@ function render(data, rivalData, options = {}) {
       if (poster) poster.addEventListener('click', () => downloadChallengePoster(data, seat));
       const copy = box.querySelector('[data-copy-challenge]');
       if (copy) copy.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(challengeText(data, seat)); copy.textContent = '도전장 복사됐어요'; }
+        try { await navigator.clipboard.writeText(challengeText(data, seat)); copy.textContent = '찾기 전단 복사됐어요'; }
         catch { copy.textContent = '복사에 실패했어요'; }
       });
     });
@@ -481,7 +481,7 @@ function downloadChallengePoster(data, seat) {
   const x = c.getContext('2d');
   x.fillStyle = '#fff8e8'; x.fillRect(0, 0, 1080, 1350);
   x.strokeStyle = '#b57f00'; x.lineWidth = 10; x.setLineDash([28, 18]); x.strokeRect(48, 48, 984, 1254); x.setLineDash([]);
-  x.fillStyle = '#b57f00'; x.font = '900 44px sans-serif'; x.fillText('이번 주 빈 의자 도전장', 92, 150);
+  x.fillStyle = '#b57f00'; x.font = '900 44px sans-serif'; x.fillText('이번 주 AI 추천 실종 전단', 92, 150);
   x.fillStyle = '#17202b'; x.font = '900 84px sans-serif'; x.fillText(data.brand, 92, 270);
   x.font = '800 52px sans-serif';
   const wrap = (text, y, max) => {
@@ -492,17 +492,17 @@ function downloadChallengePoster(data, seat) {
     }
     x.fillText(line, 92, y); return y + 72;
   };
-  let y = wrap(`노릴 자리: “${seat.text}”`, 410, 880);
+  let y = wrap(`사라진 질문: “${seat.text}”`, 410, 880);
   x.font = '700 44px sans-serif'; x.fillStyle = '#5b6a7a';
   y = wrap(`${seat.stateLabel} · 답변 ${seat.answers}개 중 가장 많이 나온 이름 ${seat.topCount}개`, y + 20, 880);
-  x.fillStyle = '#17202b'; x.font = '400 150px sans-serif'; x.fillText('🪑', 430, y + 190);
+  x.fillStyle = '#17202b'; x.font = '400 150px sans-serif'; x.fillText('🔎', 430, y + 190);
   x.font = '700 40px sans-serif'; x.fillStyle = '#5b6a7a';
   x.fillText(`${data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · ` : ''}출처: GenRank.com`, 92, 1210);
   x.fillText(location.host, 92, 1270);
   c.toBlob(async (blob) => {
-    const file = new File([blob], `${data.brand}-빈의자-도전장.png`, { type: 'image/png' });
+    const file = new File([blob], `${data.brand}-빈의자-찾기 전단.png`, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: `${data.brand}의 빈 의자 도전장` }); return; } catch { /* 저장으로 전환 */ }
+      try { await navigator.share({ files: [file], title: `${data.brand}의 AI 추천 실종 전단` }); return; } catch { /* 저장으로 전환 */ }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     URL.revokeObjectURL(a.href);
@@ -512,7 +512,7 @@ function downloadCard(data, rivalData) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
   x.fillStyle = '#f7f5f0'; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = '#17202b'; x.font = '700 44px sans-serif'; x.fillText('이번 주 빈 의자', 72, 110);
+  x.fillStyle = '#17202b'; x.font = '700 44px sans-serif'; x.fillText('이번 주 실종 전단', 72, 110);
   x.font = '800 76px sans-serif'; x.fillText(data.brand, 72, 215);
   const color = { green: '#1d9e6b', yellow: '#b57f00', red: '#d84a3a' }[data.grade.level];
   x.fillStyle = color; x.beginPath(); x.arc(110, 300, 34, 0, 7); x.fill();
@@ -536,7 +536,7 @@ function downloadCard(data, rivalData) {
   c.toBlob(async (blob) => {
     const file = new File([blob], `${data.brand}-빈의자.png`, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: `${data.brand}의 빈 의자` }); return; } catch { /* 저장으로 전환 */ }
+      try { await navigator.share({ files: [file], title: `${data.brand}의 실종 전단` }); return; } catch { /* 저장으로 전환 */ }
     }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     URL.revokeObjectURL(a.href);
@@ -549,32 +549,32 @@ document.querySelectorAll('[data-vs-example]').forEach((b) => b.addEventListener
   const [a, v] = b.dataset.vsExample.split('|'); diagnose(a, v);
 }));
 
-// 가게 이름 없이 보는 게시판. 업종을 고르면 그 종류의 빈 자리부터 보여 준다.
+// 가게 이름 없이 보는 게시판. 업종을 고르면 그 종류의 주인 없는 추천부터 보여 준다.
 async function loadBoard(keyword) {
   const body = document.getElementById('board-body');
   const week = document.getElementById('board-week');
   if (!body) return;
   document.querySelectorAll('[data-board]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.board === keyword)));
-  body.innerHTML = '<p class="empty-note">이번 주 자리를 세고 있어요…</p>';
+  body.innerHTML = '<p class="empty-note">이번 주 실종 신고를 모으고 있어요…</p>';
   try {
     const response = await fetch(`/api/board?q=${encodeURIComponent(keyword)}`, { signal: AbortSignal.timeout(40000) });
     const data = await response.json().catch(() => null);
     if (!response.ok || !data || !data.found || !(data.seats || []).length) throw new Error('board');
     if (week) week.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주` : '';
     const summary = data.seatSummary || {};
-    body.innerHTML = `<p class="board-summary">${escapeHtml(data.category.name)} 질문 자리 ${summary.total || 0}개 중 빈 자리 ${summary.empty || 0}개, 흔들리는 자리 ${summary.shaking || 0}개예요.</p>
+    body.innerHTML = `<p class="board-summary">${escapeHtml(data.category.name)} 손님 질문 ${summary.total || 0}개 중 주인 없는 추천 ${summary.empty || 0}개, 답이 갈리는 추천 ${summary.shaking || 0}개예요.</p>
       ${seatMap(data.allSeats)}
       <div class="seat-grid">${data.seats.map((seat) => `<article class="seat seat-${escapeHtml(seat.state)}">
-        <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🪑</span></div>
+        <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🔎</span></div>
         <h3>“${escapeHtml(seat.text)}”</h3>
         <p>${seat.topBrand ? `가장 많이 나온 이름은 ${escapeHtml(seat.topBrand)}, 답변 ${seat.answers}개 중 ${seat.topCount}개예요.` : `답변 ${seat.answers}개를 확인했어요.`}</p>
         ${chairRow(seat)}
-        <button type="button" class="seat-pick" data-board-pick="${escapeHtml(seat.text)}">이 자리 도전하기</button>
+        <button type="button" class="seat-pick" data-board-pick="${escapeHtml(seat.text)}">이 질문에 전단 붙이기</button>
       </article>`).join('')}</div>`;
     body.querySelectorAll('[data-board-pick]').forEach((button) => {
       button.addEventListener('click', () => {
         try { localStorage.setItem('seat-board-pick', button.dataset.boardPick); } catch { /* 무시 */ }
-        input.placeholder = `“${button.dataset.boardPick}” 자리에 도전할 가게 이름`;
+        input.placeholder = `“${button.dataset.boardPick}” 질문에서 찾을 가게 이름`;
         input.focus();
         input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });

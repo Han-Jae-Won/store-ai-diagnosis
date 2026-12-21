@@ -12,7 +12,7 @@ export function metricLine(label, value) {
 
 export function jumpNav(data, rivalData) {
   const row = (brand, anchor) => `<div class="jump-row"><strong>${escapeHtml(brand)}</strong>
-    <button type="button" data-jump="empty-seats">빈 의자</button>
+    <button type="button" data-jump="empty-seats">실종 전단</button>
     <button type="button" data-jump="content-pack">소개 글</button>
     <button type="button" data-jump="one-page-report">정리</button>
     <button type="button" data-jump="customer-question">손님 질문</button>
@@ -26,7 +26,7 @@ export function jumpNav(data, rivalData) {
 export function summaryText(data, rivalData) {
   const snap = snapshotOf(data);
   const lines = [
-    `${data.brand}의 빈 의자`,
+    `${data.brand}의 실종 전단`,
     `${personaOf(data)} · ${data.grade.label}`,
     `나온 비율 ${Math.round(data.inclusionRate * 100)}% · 가장 좋은 순위 ${snap.bestRank ? `${snap.bestCategory} ${snap.bestRank}위` : '없음'} · 안 나오는 질문 ${snap.missingCount == null ? '확인 중' : `${snap.missingCount}개`}`,
   ];
@@ -111,10 +111,10 @@ export function questionBattle(a, b) {
     ? `<ul>${items.slice(0, 3).map((q) => `<li>“${escapeHtml(q.text)}”</li>`).join('')}</ul>`
     : `<p>${empty}</p>`;
   return `<div class="question-battle">
-    <h3>질문 자리 싸움</h3>
+    <h3>손님 질문 싸움</h3>
     <div class="report-columns">
       <section><h4>${escapeHtml(b.brand)}는 나오고 ${escapeHtml(a.brand)}는 빠진 자리</h4>${list(lost, '확인된 빼앗긴 자리가 없어요.')}</section>
-      <section><h4>${escapeHtml(a.brand)}만 지키는 자리</h4>${list(kept, '확인된 지키는 자리가 없어요.')}</section>
+      <section><h4>${escapeHtml(a.brand)}만 찾은 추천</h4>${list(kept, '확인된 찾은 추천가 없어요.')}</section>
     </div>
   </div>`;
 }
@@ -158,11 +158,11 @@ export function challengeStamp(data) {
   if (!saved || saved.brand !== data.brand) return '';
   const appeared = (data.appearedQuestions || []).some((q) => q.slug === saved.slug);
   const sameWeek = saved.weekStart && saved.weekStart === data.weekStart;
-  const stamp = appeared ? '자리 차지 성공' : sameWeek ? '도전 중' : '아직 빈 자리';
+  const stamp = appeared ? '찾았어요' : sameWeek ? '찾는 중' : '아직 못 찾았어요';
   const note = appeared
     ? `“${saved.text}” 답변에 ${data.brand}가 나왔어요.`
     : sameWeek
-      ? `“${saved.text}” 자리에 도전 중이에요. 다음 확인 주에 도장이 찍혀요.`
+      ? `“${saved.text}” 자리에 찾는 중이에요. 다음 확인 주에 도장이 찍혀요.`
       : `“${saved.text}” 답변에 아직 ${data.brand}가 없어요. 소개 글 틀부터 다시 채워 보세요.`;
   return `<div class="stamp stamp-${appeared ? 'success' : sameWeek ? 'doing' : 'yet'}"><strong>${stamp}</strong><span>${escapeHtml(note)}</span></div>`;
 }
@@ -171,16 +171,16 @@ export function challengeStamp(data) {
 export function chairRow(seat) {
   const perAi = seat.perAi || [];
   if (!perAi.length) return '';
-  return `<div class="chair-row" aria-label="AI마다 처음 앉힌 이름">${perAi.map((item) =>
-    `<span class="mini-chair" title="${escapeHtml(item.name)}"><span aria-hidden="true">🪑</span><small>${escapeHtml(item.name)}</small></span>`).join('')}</div>
-    <p class="seat-meta">의자마다 AI가 처음 앉힌 이름이에요. 이름이 제각각이면 자리가 흔들리는 거예요.</p>`;
+  return `<div class="chair-row" aria-label="AI마다 지목한 이름">${perAi.map((item) =>
+    `<span class="mini-chair" title="${escapeHtml(item.name)}"><span aria-hidden="true">🔎</span><small>${escapeHtml(item.name)}</small></span>`).join('')}</div>
+    <p class="seat-meta">AI마다 지목한 이름이에요. 이름이 제각각이면 아직 주인이 정해지지 않은 추천이에요.</p>`;
 }
 export function seatMap(allSeats) {
   const seats = allSeats || [];
   if (seats.length < 4) return '';
-  return `<div class="seat-map" aria-label="질문 자리 지도">${seats.map((seat) =>
-    `<span class="map-seat map-${escapeHtml(seat.state)}" title="${escapeHtml(seat.stateLabel)} · ${escapeHtml(seat.text)}">🪑<small>${escapeHtml(seat.stateLabel.replace(' 자리',''))}</small></span>`).join('')}</div>
-    <p class="seat-meta">자리 지도예요. 노란 의자가 빈 자리, 파란 의자가 흔들리는 자리예요.</p>`;
+  return `<div class="seat-map" aria-label="질문 추천 지도">${seats.map((seat) =>
+    `<span class="map-seat map-${escapeHtml(seat.state)}" title="${escapeHtml(seat.stateLabel)} · ${escapeHtml(seat.text)}">🔎<small>${escapeHtml(seat.stateLabel.replace(' 자리',''))}</small></span>`).join('')}</div>
+    <p class="seat-meta">추천 지도예요. 노란 표지가 주인 없는 추천, 파란 표지가 답이 갈리는 추천예요.</p>`;
 }
 
 export function seatCard(data) {
@@ -188,7 +188,7 @@ export function seatCard(data) {
   if (!seats.length) return '';
   const summary = data.seatSummary || {};
   const summaryText = summary.total
-    ? `확인한 질문 자리 ${summary.total}개 중 빈 자리 ${summary.empty || 0}개, 흔들리는 자리 ${summary.shaking || 0}개, 단단한 자리 ${summary.solid || 0}개, 지키는 자리 ${summary.ours || 0}개예요.`
+    ? `확인한 손님 질문 ${summary.total}개 중 주인 없는 추천 ${summary.empty || 0}개, 답이 갈리는 추천 ${summary.shaking || 0}개, 주인 있는 추천 ${summary.solid || 0}개, 찾은 추천 ${summary.ours || 0}개예요.`
     : '';
   const cards = seats.map((seat, i) => {
     const pct = Math.round((seat.topShare || 0) * 100);
@@ -199,20 +199,20 @@ export function seatCard(data) {
         : `답변 ${seat.answers}개를 확인했어요.`;
     const domains = (seat.topDomains || []).map((d) => d.domain).join(' · ');
     return `<article class="seat seat-${escapeHtml(seat.state)}">
-      <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🪑</span></div>
+      <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🔎</span></div>
       <h3>“${escapeHtml(seat.text)}”</h3>
       <p>${owner}</p>
       <p class="seat-meta">이 질문에 나온 이름 ${seat.distinctBrands}개 · AI ${seat.modelCount || '-'}곳 답변 기준</p>
       ${chairRow(seat)}
       ${seat.evidence ? `<details class="evidence-scene"><summary>실제 답변 장면 보기</summary><p>“${escapeHtml(seat.evidence)}…”</p></details>` : ''}
       ${domains ? `<p class="seat-meta">AI가 참고한 곳: ${escapeHtml(domains)}</p>` : ''}
-      <button type="button" class="seat-pick" data-seat-pick="${i}">${seat.state === 'ours' ? '이 자리 지키기' : '이 자리 노리기'}</button>
+      <button type="button" class="seat-pick" data-seat-pick="${i}">${seat.state === 'ours' ? '이 추천 지키기' : '이 질문에 전단 붙이기'}</button>
     </article>`;
   }).join('');
   return `<article class="card seat-card" id="empty-seats">
-    <p class="report-kicker">이번 주 빈 의자</p>
-    <h2>${escapeHtml(data.brand)}가 노릴 자리 하나를 고르세요</h2>
-    <p class="card-help">질문마다 실제 AI 답변을 세어, 주인이 약한 자리부터 보여 줘요. ${escapeHtml(summaryText)}</p>
+    <p class="report-kicker">이번 주 실종 전단</p>
+    <h2>${escapeHtml(data.brand)}가 사라진 질문 하나를 고르세요</h2>
+    <p class="card-help">손님 질문마다 실제 AI 답변을 세어, 우리 가게가 사라진 질문부터 보여 줘요. ${escapeHtml(summaryText)}</p>
     ${challengeStamp(data)}
     ${seatMap(data.allSeats)}
     <div class="seat-grid">${cards}</div>
@@ -226,20 +226,20 @@ export function challengeHtml(data, seat) {
   const domains = (seat.topDomains || []).map((d) => d.domain).join(', ');
   const next = data.nextWeekStart ? `${weekLabel(data.nextWeekStart)} 주` : '다음 확인 주';
   const win = seat.state === 'ours'
-    ? `${next}에도 이 질문 답변에 ${data.brand}가 나오면 자리를 지킨 거예요.`
-    : `${next}에 이 질문 답변에 ${data.brand}가 한 번이라도 나오면 첫 자리를 차지한 거예요.`;
+    ? `${next}에도 이 질문 답변에 ${data.brand}가 나오면 계속 찾은 거예요.`
+    : `${next}에 이 질문 답변에 ${data.brand}가 한 번이라도 나오면 다시 나타난 거예요.`;
   return `<section class="challenge">
-    <p class="report-kicker">도전장</p>
-    <h3>${escapeHtml(data.brand)}의 이번 주 자리</h3>
+    <p class="report-kicker">찾기 전단</p>
+    <h3>${escapeHtml(data.brand)}를 찾습니다</h3>
     <p class="challenge-question">“${escapeHtml(seat.text)}”</p>
     <ol>
       <li><strong>소개 글 제목:</strong> ${escapeHtml(title)}</li>
       <li><strong>답안 틀:</strong> 한 줄 답, 이유 3가지, 위치·영업시간·대표 상품·가격, 문의 방법을 채우세요.</li>
       ${domains ? `<li><strong>AI가 참고한 곳:</strong> ${escapeHtml(domains)}에 우리 정보가 정확한지 확인하세요.</li>` : ''}
-      <li><strong>승패 기준:</strong> ${escapeHtml(win)}</li>
+      <li><strong>찾았는지 보는 기준:</strong> ${escapeHtml(win)}</li>
     </ol>
-    <button type="button" class="seat-pick" data-copy-challenge>도전장 복사</button>
-    <button type="button" class="seat-pick poster-button" data-poster-challenge>도전장 그림 저장</button>
+    <button type="button" class="seat-pick" data-copy-challenge>찾기 전단 복사</button>
+    <button type="button" class="seat-pick poster-button" data-poster-challenge>찾기 전단 그림 저장</button>
     <p class="trend-caption">${data.weekStart ? `${escapeHtml(weekLabel(data.weekStart))} 주 확인 · ` : ''}출처: GenRank.com</p>
   </section>`;
 }
@@ -247,8 +247,8 @@ export function challengeHtml(data, seat) {
 export function challengeText(data, seat) {
   const question = seat.text.replace(/[?？]$/, '');
   return [
-    `${data.brand}의 이번 주 빈 의자 도전장`,
-    `노릴 질문: “${seat.text}” (${seat.stateLabel})`,
+    `${data.brand}의 이번 주 AI 추천 실종 전단`,
+    `사라진 질문: “${seat.text}” (${seat.stateLabel})`,
     seat.topBrand && seat.state !== 'ours' ? `지금 가장 많이 나온 이름: ${seat.topBrand} · 답변 ${seat.answers}개 중 ${seat.topCount}개` : '',
     `소개 글 제목: ${question}, ${data.brand}는 이렇게 답합니다`,
     '답안 틀: 한 줄 답 / 이유 3가지 / 위치·영업시간·대표 상품·가격 / 문의 방법',

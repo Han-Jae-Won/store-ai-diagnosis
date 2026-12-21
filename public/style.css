@@ -510,7 +510,7 @@ button:active { transform: scale(.98); }
   .report-print { display:none; }
 }
 
-/* 손님 질문 시험과 질문 자리 싸움 */
+/* 손님 질문 시험과 손님 질문 싸움 */
 .customer-question-card { border-color:#c9d8f2; background:linear-gradient(180deg,#fbfcff,#fff); }
 .customer-question-form { display:flex; gap:8px; }
 .customer-question-form input { flex:1; min-width:0; min-height:48px; padding:12px 14px; border:1.5px solid var(--line); border-radius:12px; font:inherit; }
@@ -561,7 +561,7 @@ button:active { transform: scale(.98); }
 .help-body details p { margin:8px 0 0; color:var(--muted); }
 .help-source { margin:18px 0 0; color:var(--muted); font-size:14px; }
 
-/* 빈 의자 */
+/* 실종 전단 */
 .seat-card { border:2px solid #f0c36d; background:linear-gradient(180deg,#fffaf0,#fff); }
 .seat-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
 .seat { display:grid; align-content:start; gap:8px; padding:16px; border:1px solid var(--line); border-radius:16px; background:#fff; }
@@ -588,7 +588,7 @@ button:active { transform: scale(.98); }
 .challenge li { margin:7px 0; }
 @media (max-width:760px) { .seat-grid { grid-template-columns:1fr; } }
 
-/* 빈 의자 게시판·도장·근거 칸 */
+/* 실종 신고 게시판·도장·근거 칸 */
 .board { margin:22px 0; padding:18px; border:2px solid #f0c36d; border-radius:20px; background:linear-gradient(180deg,#fffaf0,#fff); text-align:left; }
 .board-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .board-head h2 { margin:2px 0 0; font-size:24px; }
@@ -609,7 +609,7 @@ button:active { transform: scale(.98); }
 .evidence > summary::-webkit-details-marker { display:none; }
 .evidence[open] > summary { margin-bottom:12px; }
 
-/* AI별 의자·자리 지도·답변 장면 */
+/* AI별 의자·추천 지도·답변 장면 */
 .chair-row { display:flex; flex-wrap:wrap; gap:7px; }
 .mini-chair { display:grid; justify-items:center; gap:1px; min-width:58px; max-width:92px; padding:7px 6px; border:1px solid var(--line); border-radius:12px; background:#fff; font-size:22px; }
 .mini-chair small { max-width:80px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:11px; font-weight:700; }
