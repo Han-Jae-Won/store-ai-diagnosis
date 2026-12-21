@@ -8,13 +8,16 @@ const path = require('path');
 
 const diagnoseHandler = require('../api/diagnose');
 const weekHandler = require('../api/week');
+const questionsHandler = require('../api/questions');
+const localHandler = require('../api/local');
+const API = { '/api/diagnose': diagnoseHandler, '/api/week': weekHandler, '/api/questions': questionsHandler, '/api/local': localHandler };
 const publicDir = path.join(__dirname, '..', 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
-  if (url.pathname === '/api/diagnose' || url.pathname === '/api/week') {
+  if (API[url.pathname]) {
     req.query = Object.fromEntries(url.searchParams);
     res.status = (code) => {
       res.statusCode = code;
@@ -24,7 +27,7 @@ const server = http.createServer(async (req, res) => {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify(body));
     };
-    await (url.pathname === '/api/week' ? weekHandler : diagnoseHandler)(req, res);
+    await API[url.pathname](req, res);
     return;
   }
 

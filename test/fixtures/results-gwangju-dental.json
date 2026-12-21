@@ -1,0 +1,545 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "week_start": "2026-12-20"
+ },
+ "question": {
+  "id": "q1",
+  "slug": "services-health-dental--gwangju",
+  "text": "광주 치과 추천해 줘"
+ },
+ "week_start": "2026-12-20",
+ "models": [
+  {
+   "model_id": "serpapi/naver-ai-overview",
+   "name": "Naver AI Briefing"
+  },
+  {
+   "model_id": "serpapi/naver-ai-mode",
+   "name": "Naver AI Tab"
+  },
+  {
+   "model_id": "openai/gpt-6-luna",
+   "name": "GPT-6 Luna"
+  },
+  {
+   "model_id": "serpapi/google-ai-overview",
+   "name": "Google AI Overviews"
+  },
+  {
+   "model_id": "google/gemini-3.5-flash-lite",
+   "name": "Gemini 3.5 Flash-Lite"
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "name": "Claude Haiku 5.5"
+  }
+ ],
+ "responses": [
+  {
+   "model_id": "serpapi/naver-ai-overview",
+   "status": "ok",
+   "week_start": "2026-12-20",
+   "response_text": "",
+   "entities": [
+    {
+     "id": "e0",
+     "name": "햇살치과의원",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "e1",
+     "name": "바른미소치과",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "e5",
+     "name": "네이버 예약",
+     "rank": 3,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://blog.naver.com/x",
+     "domain": "blog.naver.com",
+     "title": "광주 치과 글",
+     "type": "portal"
+    },
+    {
+     "url": "https://m.place.naver.com/x",
+     "domain": "m.place.naver.com",
+     "title": "광주 치과 글",
+     "type": "directory"
+    }
+   ]
+  },
+  {
+   "model_id": "serpapi/naver-ai-mode",
+   "status": "ok",
+   "week_start": "2026-12-20",
+   "response_text": "",
+   "entities": [
+    {
+     "id": "e0",
+     "name": "햇살치과의원",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "e2",
+     "name": "동네치과의원",
+     "rank": 2,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://map.naver.com/x",
+     "domain": "map.naver.com",
+     "title": "광주 치과 글",
+     "type": "directory"
+    },
+    {
+     "url": "https://m.place.naver.com/x",
+     "domain": "m.place.naver.com",
+     "title": "광주 치과 글",
+     "type": "directory"
+    }
+   ]
+  },
+  {
+   "model_id": "openai/gpt-6-luna",
+   "status": "ok",
+   "week_start": "2026-12-20",
+   "response_text": "",
+   "entities": [
+    {
+     "id": "e1",
+     "name": "바른미소치과",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "e0",
+     "name": "햇살치과의원",
+     "rank": 2,
+     "role": "answer"
+    },
+    {
+     "id": "e3",
+     "name": "하얀이치과",
+     "rank": 3,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://www.modoodoc.com/x",
+     "domain": "www.modoodoc.com",
+     "title": "광주 치과 글",
+     "type": "directory"
+    }
+   ]
+  },
+  {
+   "model_id": "serpapi/google-ai-overview",
+   "status": "ok",
+   "week_start": "2026-12-20",
+   "response_text": "",
+   "entities": [
+    {
+     "id": "e0",
+     "name": "햇살치과의원",
+     "rank": 1,
+     "role": "answer"
+    },
+    {
+     "id": "e4",
+     "name": "새봄치과의원",
+     "rank": 2,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://map.naver.com/x",
+     "domain": "map.naver.com",
+     "title": "광주 치과 글",
+     "type": "directory"
+    },
+    {
+     "url": "https://blog.naver.com/x",
+     "domain": "blog.naver.com",
+     "title": "광주 치과 글",
+     "type": "portal"
+    }
+   ]
+  },
+  {
+   "model_id": "google/gemini-3.5-flash-lite",
+   "status": "ok",
+   "week_start": "2026-12-20",
+   "response_text": "",
+   "entities": [
+    {
+     "id": "e2",
+     "name": "동네치과의원",
+     "rank": 1,
+     "role": "answer"
+    }
+   ],
+   "citations": [
+    {
+     "url": "https://genrank.com/x",
+     "domain": "genrank.com",
+     "title": "광주 치과 글",
+     "type": "other"
+    },
+    {
+     "url": "https://cafe.naver.com/x",
+     "domain": "cafe.naver.com",
+     "title": "광주 치과 글",
+     "type": "community"
+    }
+   ]
+  },
+  {
+   "model_id": "anthropic/claude-haiku-5.5",
+   "status": "ok",
+   "week_start": "2026-12-20",
+   "response_text": "",
+   "entities": [],
+   "citations": [
+    {
+     "url": "https://www.modoodoc.com/x",
+     "domain": "www.modoodoc.com",
+     "title": "광주 치과 글",
+     "type": "directory"
+    }
+   ]
+  }
+ ],
+ "cells_4w": {
+  "from_week": "2026-11-29",
+  "to_week": "2026-12-20",
+  "cells": [
+   {
+    "entity_id": "e0",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e1",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e2",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e3",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e4",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e5",
+    "model_id": "serpapi/naver-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 3.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e0",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e1",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e2",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e3",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e4",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e5",
+    "model_id": "serpapi/naver-ai-mode",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e0",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e1",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e2",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e3",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 3.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e4",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e5",
+    "model_id": "openai/gpt-6-luna",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e0",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e1",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e2",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e3",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e4",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 2.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e5",
+    "model_id": "serpapi/google-ai-overview",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e0",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e1",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e2",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 4,
+    "mean_rank": 1.0,
+    "cited": null
+   },
+   {
+    "entity_id": "e3",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e4",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e5",
+    "model_id": "google/gemini-3.5-flash-lite",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e0",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e1",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e2",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e3",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e4",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   },
+   {
+    "entity_id": "e5",
+    "model_id": "anthropic/claude-haiku-5.5",
+    "trials": 4,
+    "mentions": 0,
+    "mean_rank": null,
+    "cited": null
+   }
+  ]
+ },
+ "entities": [
+  {
+   "id": "e0",
+   "name": "햇살치과의원"
+  },
+  {
+   "id": "e1",
+   "name": "바른미소치과"
+  },
+  {
+   "id": "e2",
+   "name": "동네치과의원"
+  },
+  {
+   "id": "e3",
+   "name": "하얀이치과"
+  },
+  {
+   "id": "e4",
+   "name": "새봄치과의원"
+  },
+  {
+   "id": "e5",
+   "name": "네이버 예약"
+  }
+ ]
+}

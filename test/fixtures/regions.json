@@ -1,0 +1,77 @@
+{
+ "regions": [
+  {
+   "id": "r1",
+   "slug": "gwangju",
+   "level": "sido",
+   "parent_id": null,
+   "name_ko": "광주광역시",
+   "aliases": [
+    "광주"
+   ],
+   "leaves": [
+    {
+     "key": "services-health-dental",
+     "published": true,
+     "weeks_measured": 4
+    },
+    {
+     "key": "places-dining",
+     "published": false,
+     "weeks_measured": 2
+    }
+   ]
+  },
+  {
+   "id": "r2",
+   "slug": "busan",
+   "level": "sido",
+   "parent_id": null,
+   "name_ko": "부산광역시",
+   "aliases": [
+    "부산"
+   ],
+   "leaves": [
+    {
+     "key": "places-cafes",
+     "published": true,
+     "weeks_measured": 4
+    }
+   ]
+  },
+  {
+   "id": "r3",
+   "slug": "busan-seomyeon",
+   "level": "sigungu",
+   "parent_id": "r2",
+   "name_ko": "부산진구",
+   "aliases": [
+    "서면"
+   ],
+   "leaves": [
+    {
+     "key": "places-cafes",
+     "published": true,
+     "weeks_measured": 4
+    }
+   ]
+  },
+  {
+   "id": "r4",
+   "slug": "jeju",
+   "level": "sido",
+   "parent_id": null,
+   "name_ko": "제주특별자치도",
+   "aliases": [
+    "제주"
+   ],
+   "leaves": [
+    {
+     "key": "places-dining",
+     "published": false,
+     "weeks_measured": 2
+    }
+   ]
+  }
+ ]
+}
