@@ -14,6 +14,7 @@ export function jumpNav(data, rivalData) {
   const row = (brand, anchor) => `<div class="jump-row"><strong>${escapeHtml(brand)}</strong>
     <button type="button" data-jump="one-page-report">정리</button>
     <button type="button" data-jump="customer-question">손님 질문</button>
+    ${rivalData && rivalData.found && anchor === 'main' ? '<button type="button" data-jump="battle">자리 싸움</button>' : ''}
     <button type="button" data-jump="${anchor}-questions">빠진 질문</button>
     <button type="button" class="expert-jump" data-jump="${anchor}-ai">AI별</button>
     <button type="button" data-jump="${anchor}-prescription">먼저 할 일</button>
@@ -95,29 +96,9 @@ export function customerQuestionCard(data, options = {}) {
     </div>
     ${examples.length ? `<div class="tag-list customer-examples">${examples.map((q) => `<button type="button" class="chip" data-customer-example="${escapeHtml(q.text)}">${escapeHtml(q.text)}</button>`).join('')}</div>` : ''}
     <div id="customer-question-result" aria-live="polite"></div>
+    <div id="customer-question-answers" class="customer-answers" aria-live="polite"></div>
   </article>`;
 }
-export function questionBattle(a, b) {
-  const aAppears = new Map((a.appearedQuestions || []).map((q) => [q.slug, q]));
-  const bAppears = new Map((b.appearedQuestions || []).map((q) => [q.slug, q]));
-  const aMissing = new Map((a.missingQuestions || []).map((q) => [q.slug, q]));
-  const bMissing = new Map((b.missingQuestions || []).map((q) => [q.slug, q]));
-  const lost = [...aMissing.values()].filter((q) => bAppears.has(q.slug));
-  const kept = [...aAppears.values()].filter((q) => bMissing.has(q.slug));
-  if (!lost.length && !kept.length) return '';
-  const list = (items, empty) => items.length
-    ? `<ul>${items.slice(0, 3).map((q) => `<li>“${escapeHtml(q.text)}”</li>`).join('')}</ul>`
-    : `<p>${empty}</p>`;
-  return `<div class="question-battle">
-    <h3>질문 자리 싸움</h3>
-    <div class="report-columns">
-      <section><h4>${escapeHtml(b.brand)}는 나오고 ${escapeHtml(a.brand)}는 빠진 자리</h4>${list(lost, '확인된 빼앗긴 자리가 없어요.')}</section>
-      <section><h4>${escapeHtml(a.brand)}만 지키는 자리</h4>${list(kept, '확인된 지키는 자리가 없어요.')}</section>
-    </div>
-  </div>`;
-}
-
-
 export function modeSwitch(mode) {
   return `<div class="mode-switch" role="group" aria-label="보기 방식">
     <button type="button" data-view-mode="easy" aria-pressed="${mode === 'easy'}">쉽게 보기<span>결론과 할 일만</span></button>

@@ -13,3 +13,13 @@ test('측정 주가 없으면 출처만 적는다', () => {
   assert.equal(sourceText(null), '출처: GenRank.com');
   assert.equal(sourceText('2026-12-20'), '2026-52주 (12.20 측정) · 출처: GenRank.com');
 });
+
+import { josa } from '../public/js/format.js';
+test('받침에 맞춰 조사를 붙인다', () => {
+  assert.equal(josa('올리브영', '을/를'), '올리브영을');
+  assert.equal(josa('다이소', '을/를'), '다이소를');
+  assert.equal(josa('다이소', '이/가'), '다이소가');
+  assert.equal(josa('치과', '이에요/예요'), '치과예요');
+  assert.equal(josa('카페', '은/는'), '카페는');
+  assert.equal(josa('미용실', '이에요/예요'), '미용실이에요');
+});

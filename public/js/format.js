@@ -34,6 +34,16 @@ export function sourceText(weekStart) {
   return tag ? `${tag} · 출처: GenRank.com` : '출처: GenRank.com';
 }
 
+// 한글 조사: 마지막 글자 받침에 따라 을/를, 은/는, 이/가, 와/과를 고른다.
+export function josa(word, pair) {
+  const w = String(word || '');
+  const last = w.charCodeAt(w.length - 1);
+  const [withBatchim, without] = pair.split('/');
+  if (last >= 0xac00 && last <= 0xd7a3) return w + ((last - 0xac00) % 28 ? withBatchim : without);
+  // 영문·숫자로 끝나면 읽는 소리를 알기 어려워 받침 없는 쪽을 쓴다(예: GS25는).
+  return w + without;
+}
+
 export function personaOf(data) {
   const missing = data.questionInsight ? data.questionInsight.missingCount : null;
   const weakestRate = data.aiFocus && data.aiFocus.weakest ? data.aiFocus.weakest.rate : 0;

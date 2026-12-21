@@ -1,6 +1,7 @@
 import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
-import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, questionBattle, modeSwitch } from './js/components.js';
+import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, modeSwitch } from './js/components.js';
+import { fillAnswers, battleCard, fillBattle, draftForDiagnosis, bindCopyButtons, readLastVisit, revisitBanner, hasNewWeek, localFinderCard, bindLocalFinder } from './js/features.js';
 
 const form = document.getElementById('search-form');
 const input = document.getElementById('query');
@@ -25,7 +26,7 @@ async function loadWeek() {
   try {
     const response = await fetch('/api/week', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
     const week = response.ok ? await response.json() : null;
-    if (week && week.weekStart && !knownWeekStart) showWeek(week.weekStart);
+    if (week && week.weekStart && !knownWeekStart) { showWeek(week.weekStart); renderRecent(); }
   } catch { /* 측정 주를 못 불러와도 출처 표기는 그대로 둔다 */ }
 }
 const pageParams = new URLSearchParams(location.search);
@@ -64,7 +65,7 @@ function showError(message, retry) {
 async function fetchDiagnosis(query) {
   let response;
   try {
-    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=4`, {
+    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=5`, {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {
@@ -124,8 +125,10 @@ function renderRecent() {
   const items = loadRecent();
   if (!recentBox || !items.length) { if (recentBox) recentBox.hidden = true; return; }
   recentBox.hidden = false;
-  recentBox.innerHTML = `<span>최근 진단</span>${items.map((name) =>
-    `<button type="button" class="chip recent-chip" data-recent="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('')}`;
+  recentBox.innerHTML = `<span>최근 진단</span>${items.map((name) => {
+    const fresh = hasNewWeek(name, knownWeekStart);
+    return `<button type="button" class="chip recent-chip${fresh ? ' is-fresh' : ''}" data-recent="${escapeHtml(name)}"${fresh ? ' title="지난 진단 뒤 새 측정이 나왔어요"' : ''}>${escapeHtml(name)}${fresh ? '<span class="fresh-badge">새 측정</span>' : ''}</button>`;
+  }).join('')}`;
   recentBox.querySelectorAll('[data-recent]').forEach((button) => {
     button.addEventListener('click', () => diagnose(button.dataset.recent, ''));
   });
@@ -342,7 +345,7 @@ function detailCards(data, options = {}) {
       ${aiBars || '<p class="empty-note">AI마다 나온 횟수가 아직 없어요.</p>'}</article>
     <article class="card expert-only"><h2>${title('함께 나오는 가게')}</h2><p class="card-help">손님이 ${escapeHtml(data.brand)}와 함께 저울질하는 가게들이에요. 이 가게들과 나란히 비교해 보세요.</p>${rivals ? `<div class="tag-list">${rivals}</div>` : '<p class="empty-note">함께 나온 가게가 아직 없어요.</p>'}</article>
     <article class="card expert-only"><h2>${title('AI가 참고한 곳')}</h2><p class="card-help">AI는 이 사이트들을 보고 답해요. 여기에 ${escapeHtml(data.brand)} 정보가 정확한지 확인하세요.</p>${sources ? `<div class="tag-list">${sources}</div>` : '<p class="empty-note">참고한 곳이 아직 없어요.</p>'}</article>
-    <article class="card prescription-card" id="${anchor}-prescription"><h2>${title('먼저 할 일')}</h2><p class="card-help">위 숫자들을 보고, 먼저 고칠 것 세 가지를 골랐어요. 1번부터 해 보세요.</p>${mission}${rx}</article>
+    <article class="card prescription-card" id="${anchor}-prescription"><h2>${title('먼저 할 일')}</h2><p class="card-help">위 숫자들을 보고, 먼저 고칠 것 세 가지를 골랐어요. 1번부터 해 보세요.</p>${mission}${rx}${draftForDiagnosis(data, `${anchor}-draft`)}</article>
     ${effectCard(data, prefix, `${anchor}-effect`)}`;
 }
 function detailSection(data, brandPrefix, anchorPrefix = 'main') {
@@ -377,9 +380,10 @@ function renderUnknown(data) {
   showWeek(null);
   resultBox.innerHTML = `<article class="card unknown"><p class="big" aria-hidden="true">🔍</p>
     <h2>아직 AI가 모르는 가게예요</h2>
-    <p>“${escapeHtml(data.query)}”은(는) 최근 확인에서 AI 답변에 나옴하지 않았어요. AI가 참고할 가게 소개와 후기가 웹에 쌓이면 다음 확인부터 잡힐 수 있어요.</p></article>
+    <p>“${escapeHtml(data.query)}”은(는) 최근 측정한 AI 답에서 찾지 못했어요. 작은 가게는 아직 AI가 이름을 모르는 경우가 많아요. 아래에서 동네와 업종을 고르면, 그 자리에 AI가 대신 꼽은 가게와 우리 가게를 올려야 할 곳을 알려 드려요.</p></article>
+    ${localFinderCard({ query: data.query })}
     <article class="card"><h2>먼저 할 일</h2><p class="card-help">위 숫자들을 보고, 먼저 고칠 것 세 가지를 골랐어요. 1번부터 해 보세요.</p>
-    ${[['가게 소개 페이지를 만드세요', '이름, 위치, 대표 상품을 한 페이지에 정확히 적어 두면 AI가 참고할 내용가 생겨요.'],
+    ${[['가게 소개 페이지를 만드세요', '이름, 위치, 대표 상품을 한 페이지에 정확히 적어 두면 AI가 참고할 내용이 생겨요.'],
        ['후기를 쌓으세요', 'AI는 후기와 블로그 글을 보고 추천해요. 손님 후기가 모이는 곳부터 챙기세요.'],
        ['다음 주에 다시 진단하세요', '순위는 매주 다시 확인해요. 소개를 고친 뒤 변화를 확인하세요.']]
       .map(([t, b], i) => `<div class="prescription"><span class="prescription-number">${i + 1}</span><div><h3>${t}</h3><p>${b}</p></div></div>`).join('')}
@@ -390,10 +394,12 @@ function renderUnknown(data) {
     </div>`;
   statusBox.hidden = true; resultBox.hidden = false;
   resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  bindCopyButtons(resultBox);
   document.getElementById('again-unknown').addEventListener('click', () => {
     input.value = ''; input.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
-  document.getElementById('example-unknown').addEventListener('click', () => diagnose('쿠팡', ''));
+  document.getElementById('example-unknown').addEventListener('click', () => diagnose('올리브영', ''));
+  bindLocalFinder({ weekStart: knownWeekStart });
 }
 function render(data, rivalData, options = {}) {
   if (!data.found) { renderUnknown(data); return; }
@@ -402,9 +408,11 @@ function render(data, rivalData, options = {}) {
   resultBox.dataset.mode = viewMode;
   const hasRival = Boolean(rivalData && rivalData.found);
   // 첫 화면에서 고른 대표 기능의 결과를 맨 위에 둔다.
-  let html = modeSwitch(viewMode);
+  // 지난 방문 기록은 머리 카드가 새 값으로 덮어쓰기 전에 읽는다.
+  const prevVisit = readLastVisit(data.brand);
+  let html = modeSwitch(viewMode) + revisitBanner(data, prevVisit);
   if (options.ask) html += customerQuestionCard(data, { lead: true });
-  if (hasRival) html += compareCard(data, rivalData);
+  if (hasRival) html += compareCard(data, rivalData) + battleCard(data, rivalData);
   html += headCard(data) + jumpNav(data, rivalData) + onePageReport(data, rivalData);
   if (!options.ask) html += customerQuestionCard(data);
   if (hasRival) {
@@ -424,6 +432,8 @@ function render(data, rivalData, options = {}) {
   statusBox.hidden = true; resultBox.hidden = false;
   if (!options.preserveScroll && !options.ask) resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   bindActionPlans(data, rivalData);
+  bindCopyButtons(resultBox);
+  if (hasRival && !options.preserveScroll) fillBattle(data, rivalData);
   document.getElementById('print-report').addEventListener('click', () => window.print());
   const runCustomerQuestion = () => {
     const input = document.getElementById('customer-question-input');
@@ -432,7 +442,8 @@ function render(data, rivalData, options = {}) {
     if (query.length < 2) { box.innerHTML = '<p class="empty-note">질문을 조금 더 적어 주세요.</p>'; return; }
     const match = matchCustomerQuestion(data, query);
     if (!match) {
-      box.innerHTML = `<div class="customer-result"><strong>아직 확인한 질문과 가까워요라고 말하기 어려워요.</strong><p>이 질문은 다음 확인에서 볼 새 주제로 적어 두세요. 소개·후기·자주 묻는 질문에 손님 말 그대로 답을 먼저 써 두면 좋아요.</p></div>`;
+      box.innerHTML = `<div class="customer-result"><strong>이 말과 비슷한 질문은 아직 측정하지 않았어요.</strong><p>아래 예시 질문을 눌러 보거나, 낱말을 바꿔 다시 넣어 보세요(예: “선크림 추천” → “선스틱 추천해 줘”). 손님 말 그대로 답하는 소개·자주 묻는 질문을 미리 써 두면 좋아요.</p></div>`;
+      document.getElementById('customer-question-answers').innerHTML = '';
       return;
     }
     const stateText = match.state === 'appears' ? '지금 이 질문에는 나오고 있어요.'
@@ -444,6 +455,7 @@ function render(data, rivalData, options = {}) {
         ? '이 질문에 답하는 소개·후기·자주 묻는 질문을 먼저 채우세요.'
         : '억지로 채우기보다 우리 가게와 가까운 질문부터 보세요.';
     box.innerHTML = `<div class="customer-result"><span>가장 가까운 실제 질문</span><strong>“${escapeHtml(match.text)}”</strong><p>${stateText} ${action}</p></div>`;
+    if (match.slug) fillAnswers(document.getElementById('customer-question-answers'), match.slug, data, data.weekStart);
   };
   document.getElementById('customer-question-button').addEventListener('click', runCustomerQuestion);
   document.getElementById('customer-question-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runCustomerQuestion(); });
@@ -559,8 +571,19 @@ document.querySelectorAll('[data-ask-example]').forEach((b) => b.addEventListene
   const [a, q] = b.dataset.askExample.split('|'); diagnose(a, '', q);
 }));
 setMode(pageParams.get('vs') ? 'vs' : pageParams.get('q') && !pageParams.get('ask') ? 'single' : 'ask');
+function openLocalFinder() {
+  resultBox.innerHTML = `${localFinderCard({ query: input.value.trim(), standalone: true })}
+    <div class="share-row"><button type="button" id="local-back">가게 이름으로 진단하기</button></div>`;
+  statusBox.hidden = true; resultBox.hidden = false;
+  resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  bindLocalFinder({ weekStart: knownWeekStart });
+  document.getElementById('local-back').addEventListener('click', () => { input.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  history.replaceState(null, '', '?local=1');
+}
+document.getElementById('open-local')?.addEventListener('click', openLocalFinder);
 renderRecent();
 loadWeek();
+if (pageParams.get('local')) openLocalFinder();
 if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '', pageParams.get('ask') || '');
 
 
