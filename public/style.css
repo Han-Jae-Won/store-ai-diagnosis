@@ -624,3 +624,9 @@ button:active { transform: scale(.98); }
 .poster-button { background:#b57f00 !important; margin-left:8px; }
 
 .result { padding-bottom:84px; }
+
+.missing-conclusion { margin:0 0 8px; padding:14px 16px; border:2px dashed #d84a3a; border-radius:14px; background:#fff7f5; color:#a52d20; font-size:19px; font-weight:900; line-height:1.45; }
+.board-poster { display:grid; gap:5px; margin:4px 0 14px; padding:18px; border:2px dashed #b57f00; border-radius:16px; background:#fffdf6; text-align:center; transform:rotate(-.5deg); }
+.board-poster span { color:#d84a3a; font-size:28px; font-weight:1000; letter-spacing:.18em; }
+.board-poster strong { font-size:20px; line-height:1.4; }
+.board-poster small { color:var(--muted); font-weight:700; }

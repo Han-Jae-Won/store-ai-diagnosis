@@ -209,8 +209,15 @@ export function seatCard(data) {
       <button type="button" class="seat-pick" data-seat-pick="${i}">${seat.state === 'ours' ? '이 추천 지키기' : '이 질문에 전단 붙이기'}</button>
     </article>`;
   }).join('');
+  const missingCount = summary.total ? Math.max(0, summary.total - (summary.ours || 0)) : 0;
+  const conclusion = summary.total
+    ? missingCount
+      ? `${escapeHtml(data.brand)}는 확인한 손님 질문 ${summary.total}개 중 ${missingCount}개에서 사라졌어요.`
+      : `${escapeHtml(data.brand)}는 확인한 손님 질문 ${summary.total}개 모두에 나왔어요.`
+    : '';
   return `<article class="card seat-card" id="empty-seats">
     <p class="report-kicker">이번 주 실종 전단</p>
+    ${conclusion ? `<p class="missing-conclusion">${conclusion}</p>` : ''}
     <h2>${escapeHtml(data.brand)}가 사라진 질문 하나를 고르세요</h2>
     <p class="card-help">손님 질문마다 실제 AI 답변을 세어, 우리 가게가 사라진 질문부터 보여 줘요. ${escapeHtml(summaryText)}</p>
     ${challengeStamp(data)}

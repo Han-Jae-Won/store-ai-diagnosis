@@ -563,7 +563,8 @@ async function loadBoard(keyword) {
     if (!response.ok || !data || !data.found || !(data.seats || []).length) throw new Error('board');
     if (week) week.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주` : '';
     const summary = data.seatSummary || {};
-    body.innerHTML = `<p class="board-summary">${escapeHtml(data.category.name)} 손님 질문 ${summary.total || 0}개 중 주인 없는 추천 ${summary.empty || 0}개, 답이 갈리는 추천 ${summary.shaking || 0}개예요.</p>
+    const topSeat = data.seats[0];
+    body.innerHTML = `<div class="board-poster"><span>찾습니다</span><strong>“${escapeHtml(topSeat.text)}”</strong><small>${escapeHtml(topSeat.stateLabel)} · 답변 ${topSeat.answers}개 중 가장 많이 나온 이름 ${topSeat.topCount}개</small></div><p class="board-summary">${escapeHtml(data.category.name)} 손님 질문 ${summary.total || 0}개 중 주인 없는 추천 ${summary.empty || 0}개, 답이 갈리는 추천 ${summary.shaking || 0}개예요.</p>
       ${seatMap(data.allSeats)}
       <div class="seat-grid">${data.seats.map((seat) => `<article class="seat seat-${escapeHtml(seat.state)}">
         <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🔎</span></div>
