@@ -361,7 +361,7 @@ function render(data, rivalData, options = {}) {
   sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
-  let html = seatCard(data) + `<details class="evidence"><summary>더 해보기 — 손님 질문 시험·소개 글 틀</summary>` + customerQuestionCard(data) + contentPackCard(data) + `</details><details class="evidence"><summary>근거 보기 — 순위·AI별 차이·지역·참고한 곳</summary>` + modeSwitch(viewMode) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);
+  let html = seatCard(data) + `<details class="evidence"><summary>더 해보기 — 손님 질문으로 시험해 보기</summary>` + customerQuestionCard(data) + contentPackCard(data) + `</details><details class="evidence"><summary>근거 보기 — 순위·AI별 차이·지역·참고한 곳</summary>` + modeSwitch(viewMode) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);
   if (rivalData && rivalData.found) {
     html += compareCard(data, rivalData) + headCard(rivalData);
     html += detailSection(data, true, 'main') + detailSection(rivalData, true, 'rival');
