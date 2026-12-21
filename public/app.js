@@ -5,8 +5,8 @@ import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, 
 const form = document.getElementById('search-form');
 const input = document.getElementById('query');
 const vsInput = document.getElementById('query-vs');
-const compareToggle = document.getElementById('compare-toggle');
-const vsWrap = document.getElementById('vs-wrap');
+const askInput = document.getElementById('query-ask');
+const modeTabs = [...document.querySelectorAll('.mode-tab')];
 const submitButton = document.getElementById('submit-button');
 const statusBox = document.getElementById('status');
 const resultBox = document.getElementById('result');
@@ -14,6 +14,27 @@ const sourceLine = document.getElementById('source-line');
 const recentBox = document.getElementById('recent');
 const pageParams = new URLSearchParams(location.search);
 let lastData = null;
+let currentMode = 'ask';
+const MODE_COPY = {
+  ask: { button: '이 질문으로 시험하기', loading: '손님 질문을 맞춰 보는 중' },
+  vs: { button: '나란히 비교하기', loading: '두 가게를 나란히 놓는 중' },
+  single: { button: '진단서 받기', loading: '진단서를 만드는 중' },
+};
+function setMode(mode, { focus = false } = {}) {
+  currentMode = MODE_COPY[mode] ? mode : 'ask';
+  form.dataset.mode = currentMode;
+  form.setAttribute('aria-labelledby', `tab-${currentMode}`);
+  modeTabs.forEach((tab) => {
+    const on = tab.dataset.mode === currentMode;
+    tab.setAttribute('aria-selected', String(on));
+    tab.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll('[data-for]').forEach((el) => { el.hidden = el.dataset.for !== currentMode; });
+  askInput.required = currentMode === 'ask';
+  vsInput.required = currentMode === 'vs';
+  submitButton.textContent = MODE_COPY[currentMode].button;
+  if (focus) (input.value ? (currentMode === 'ask' ? askInput : currentMode === 'vs' ? vsInput : input) : input).focus();
+}
 
 function showStatus(html) { statusBox.innerHTML = html; statusBox.hidden = false; resultBox.hidden = true; }
 function skeleton(brand) {
@@ -48,15 +69,17 @@ function rememberRecent(name) {
   renderRecent();
 }
 
-async function diagnose(brand, vs) {
+async function diagnose(brand, vs, ask) {
   const query = brand.trim(); if (!query) return;
   const rival = (vs || '').trim();
+  const askText = (ask || '').trim();
   if (query.length < 2 || (rival && rival.length < 2)) {
     showError('가게 이름을 두 글자 이상 넣어 주세요.', () => input.focus());
     return;
   }
-  input.value = query; if (rival) { vsInput.value = rival; vsWrap.hidden = false; compareToggle.checked = true; }
-  submitButton.disabled = true; skeleton(rival ? `${query} vs ${rival}` : query);
+  input.value = query;
+  if (rival) { vsInput.value = rival; setMode('vs'); } else if (askText) { askInput.value = askText; setMode('ask'); }
+  submitButton.disabled = true; skeleton(rival ? `${query} vs ${rival}` : askText ? `${query} · “${askText}”` : query);
   const loadingMessages = [
     [2500, 'AI마다 답이 어떻게 다른지 모으고 있어요…'],
     [5000, '빠진 질문과 함께 나오는 가게까지 확인하고 있어요…'],
@@ -73,11 +96,11 @@ async function diagnose(brand, vs) {
     lastData = { data, rivalData };
     if (data.found) rememberRecent(data.brand);
     if (rivalData && rivalData.found) rememberRecent(rivalData.brand);
-    render(data, rivalData);
-    const p = new URLSearchParams({ q: query }); if (rival) p.set('vs', rival);
+    render(data, rivalData, { ask: askText });
+    const p = new URLSearchParams({ q: query }); if (rival) p.set('vs', rival); else if (askText) p.set('ask', askText);
     history.replaceState(null, '', `?${p}`);
   } catch (e) {
-    showError(e.message || '연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.', () => diagnose(query, rival));
+    showError(e.message || '연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.', () => diagnose(query, rival, askText));
   } finally { slowTimers.forEach(clearTimeout); submitButton.disabled = false; }
 }
 
@@ -361,9 +384,15 @@ function render(data, rivalData, options = {}) {
   sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
-  let html = modeSwitch(viewMode) + headCard(data) + jumpNav(data, rivalData) + onePageReport(data, rivalData) + customerQuestionCard(data);
-  if (rivalData && rivalData.found) {
-    html += compareCard(data, rivalData) + headCard(rivalData);
+  const hasRival = Boolean(rivalData && rivalData.found);
+  // 첫 화면에서 고른 대표 기능의 결과를 맨 위에 둔다.
+  let html = modeSwitch(viewMode);
+  if (options.ask) html += customerQuestionCard(data, { lead: true });
+  if (hasRival) html += compareCard(data, rivalData);
+  html += headCard(data) + jumpNav(data, rivalData) + onePageReport(data, rivalData);
+  if (!options.ask) html += customerQuestionCard(data);
+  if (hasRival) {
+    html += headCard(rivalData);
     html += detailSection(data, true, 'main') + detailSection(rivalData, true, 'rival');
   } else {
     if (rivalData) html += `<article class="card"><h2>${escapeHtml(rivalData.query)}</h2><p class="empty-note">${rivalData.error ? escapeHtml(rivalData.error) : '아직 AI가 모르는 가게라 비교할 측정값이 없어요. 그 자체가 격차예요.'}</p></article>`;
@@ -374,10 +403,10 @@ function render(data, rivalData, options = {}) {
     <button type="button" id="copy-summary">요약 복사</button>
     <button type="button" id="copy-link">결과 주소 복사</button>
     <button type="button" id="again">다른 가게 진단하기</button></div>
-    <p class="trend-caption" style="text-align:center">함께 나오는 가게와 비교하려면 맨 위에서 “함께 나오는 가게와 나란히 비교하기”를 눌러 표시하세요.</p>`;
+    <p class="trend-caption" style="text-align:center">다른 가게와 비교하려면 맨 위에서 “두 가게 나란히 보기”를 고르세요.</p>`;
   resultBox.innerHTML = html;
   statusBox.hidden = true; resultBox.hidden = false;
-  if (!options.preserveScroll) resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!options.preserveScroll && !options.ask) resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
   bindActionPlans(data, rivalData);
   document.getElementById('print-report').addEventListener('click', () => window.print());
   const runCustomerQuestion = () => {
@@ -402,6 +431,11 @@ function render(data, rivalData, options = {}) {
   };
   document.getElementById('customer-question-button').addEventListener('click', runCustomerQuestion);
   document.getElementById('customer-question-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runCustomerQuestion(); });
+  if (options.ask) {
+    document.getElementById('customer-question-input').value = options.ask;
+    runCustomerQuestion();
+    if (!options.preserveScroll) document.getElementById('customer-question').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   document.querySelectorAll('[data-customer-example]').forEach((button) => {
     button.addEventListener('click', () => {
       document.getElementById('customer-question-input').value = button.dataset.customerExample;
@@ -483,14 +517,34 @@ function downloadCard(data, rivalData) {
     URL.revokeObjectURL(a.href);
   }, 'image/png');
 }
-form.addEventListener('submit', (e) => { e.preventDefault(); diagnose(input.value, compareToggle.checked ? vsInput.value : ''); });
-compareToggle.addEventListener('change', () => { vsWrap.hidden = !compareToggle.checked; if (compareToggle.checked) vsInput.focus(); });
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  diagnose(input.value, currentMode === 'vs' ? vsInput.value : '', currentMode === 'ask' ? askInput.value : '');
+});
+input.addEventListener('keydown', (e) => {
+  // 이름 칸에서 Enter를 누르면 두 번째 칸으로 넘어간다.
+  if (e.key !== 'Enter' || currentMode === 'single' || e.isComposing) return;
+  const next = currentMode === 'ask' ? askInput : vsInput;
+  if (!next.value.trim()) { e.preventDefault(); next.focus(); }
+});
+modeTabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => setMode(tab.dataset.mode, { focus: true }));
+  tab.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = modeTabs[(i + (e.key === 'ArrowRight' ? 1 : modeTabs.length - 1)) % modeTabs.length];
+    setMode(next.dataset.mode); next.focus();
+  });
+});
 document.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('click', () => diagnose(b.dataset.example, '')));
 document.querySelectorAll('[data-vs-example]').forEach((b) => b.addEventListener('click', () => {
   const [a, v] = b.dataset.vsExample.split('|'); diagnose(a, v);
 }));
+document.querySelectorAll('[data-ask-example]').forEach((b) => b.addEventListener('click', () => {
+  const [a, q] = b.dataset.askExample.split('|'); diagnose(a, '', q);
+}));
+setMode(pageParams.get('vs') ? 'vs' : pageParams.get('q') && !pageParams.get('ask') ? 'single' : 'ask');
 renderRecent();
-if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '');
+if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '', pageParams.get('ask') || '');
 
 
 const helpDialog = document.querySelector('#help-dialog');

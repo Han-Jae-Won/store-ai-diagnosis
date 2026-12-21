@@ -83,11 +83,11 @@ export function matchCustomerQuestion(data, query) {
   }
   return best && best.score >= 0.34 ? best : null;
 }
-export function customerQuestionCard(data) {
+export function customerQuestionCard(data, options = {}) {
   const examples = [...(data.missingQuestions || []), ...(data.appearedQuestions || [])].slice(0, 3);
-  return `<article class="card customer-question-card" id="customer-question">
-    <p class="report-kicker">이름 진단에서 한 걸음 더</p>
-    <h2>손님 질문으로 시험해 보기</h2>
+  return `<article class="card customer-question-card${options.lead ? ' is-lead' : ''}" id="customer-question">
+    <p class="report-kicker">${options.lead ? `${escapeHtml(data.brand)} · 손님 말로 시험한 결과` : '이름 진단에서 한 걸음 더'}</p>
+    <h2>${options.lead ? '이 질문에 우리 가게가 나올까?' : '손님 질문으로 시험해 보기'}</h2>
     <p class="card-help">손님이 실제로 물을 법한 말을 넣어 보세요. 실제 확인한 질문 중 가장 가까운 것과 맞춰, 지금 나오는지 안 나오는지 알려 드려요.</p>
     <div class="customer-question-form">
       <input id="customer-question-input" type="text" maxlength="100" placeholder="예: 산미 적고 고소한 원두 추천해 줘" aria-label="손님 질문">

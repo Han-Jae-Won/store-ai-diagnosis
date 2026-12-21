@@ -560,3 +560,42 @@ button:active { transform: scale(.98); }
 .help-body summary { font-weight:800; cursor:pointer; }
 .help-body details p { margin:8px 0 0; color:var(--muted); }
 .help-source { margin:18px 0 0; color:var(--muted); font-size:14px; }
+
+/* 첫 화면: 확인 방법 고르기 (손님 말로 시험 · 두 가게 나란히 · 가게 하나) */
+.modes { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 10px; max-width: 680px; margin: 20px auto 0; text-align: left; }
+.mode-tab { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: 14px 14px 13px; border: 2px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .1s; }
+.mode-tab strong { font-size: 16px; line-height: 1.3; }
+.mode-tab small { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.mode-tab:hover { border-color: #b9c9bf; }
+.mode-tab:active { transform: scale(0.98); }
+.mode-tab:focus-visible { outline: 3px solid rgba(15,107,79,.35); outline-offset: 2px; }
+.mode-tab[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 8px 22px rgba(15,107,79,.16); background: #f1f8f4; }
+.mode-tab[aria-selected="true"] strong { color: var(--accent); }
+.mode-badge { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
+.mode-tab-plain { justify-content: center; }
+
+.search-panel { max-width: 680px; margin: 10px auto 0; padding: 16px; border: 2px solid var(--accent); border-radius: 18px; background: var(--card); text-align: left; display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; box-shadow: 0 10px 28px rgba(23,32,43,.08); }
+.search-panel[data-mode="single"] { grid-template-columns: 1fr auto; }
+.search-panel .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.search-panel .field[hidden] { display: none; }
+.search-panel label { font-size: 13px; font-weight: 800; color: var(--muted); }
+.search-panel input { width: 100%; padding: 13px 14px; font-size: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+.search-panel input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.search-panel button[type="submit"] { min-height: 48px; padding: 13px 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; font-size: 16px; white-space: nowrap; cursor: pointer; box-shadow: 0 8px 20px rgba(15,107,79,.24); }
+.search-panel button[type="submit"]:disabled { opacity: .55; cursor: wait; }
+.examples .chip[hidden] { display: none; }
+
+/* 결과 맨 위: 고른 대표 기능의 결과 */
+.customer-question-card.is-lead { border: 2px solid var(--accent); box-shadow: 0 12px 30px rgba(15,107,79,.14); }
+.customer-question-card.is-lead .customer-result { font-size: 1.05em; }
+
+@media (max-width: 640px) {
+  .modes { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-tab-plain { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; padding: 10px 14px; }
+  .mode-tab { padding: 12px; }
+  .mode-tab strong { font-size: 15px; }
+  .mode-tab small { font-size: 12.5px; }
+  .mode-tab-plain small { display: none; }
+  .search-panel, .search-panel[data-mode="single"] { grid-template-columns: 1fr; padding: 14px; }
+  .search-panel button[type="submit"] { width: 100%; }
+}
