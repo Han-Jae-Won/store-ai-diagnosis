@@ -88,16 +88,20 @@ export function battleQuestions(ours, rival) {
   const ourMissing = new Set((ours.missingQuestions || []).map((q) => q.slug));
   const rivalQs = [...(rival.appearedQuestions || []), ...(rival.topQuestions || []).filter((q) => q.appears)];
   const seen = new Set();
+  // 우리 가게가 순위에 든 업종 이름. 옆 가게가 여러 업종에 걸친 큰 가게여도 우리와 상관있는 질문을 먼저 본다.
+  const ourCategories = new Set((ours.categories || []).filter((c) => c.rank).map((c) => c.name));
+  const relevance = (q) => (ourMissing.has(q.slug) ? 2 : q.categoryName && ourCategories.has(q.categoryName) ? 1 : 0);
   const lost = rivalQs.filter((q) => q.slug && !ourSet.has(q.slug) && !seen.has(q.slug) && seen.add(q.slug))
-    // 우리 업종에서 빠진 질문을 먼저 본다.
-    .sort((a, b) => Number(ourMissing.has(b.slug)) - Number(ourMissing.has(a.slug)));
+    .map((q) => ({ ...q, relevant: relevance(q) > 0, score: relevance(q) }))
+    .sort((a, b) => b.score - a.score);
   const keptSeen = new Set();
   const kept = [...(ours.appearedQuestions || [])].filter((q) => q.slug && !rivalSet.has(q.slug) && !keptSeen.has(q.slug) && keptSeen.add(q.slug));
   return { lost, kept };
 }
 export function battleCard(ours, rival) {
   const { lost, kept } = battleQuestions(ours, rival);
-  const top = lost.slice(0, 3);
+  const relevantCount = lost.filter((q) => q.relevant).length;
+  const top = (relevantCount ? lost.filter((q) => q.relevant) : lost).slice(0, 3);
   const keptLine = kept.length
     ? `<p class="battle-kept">반대로 <strong>${escapeHtml(ours.brand)}만 나오는 질문</strong>도 ${kept.length}개 있어요. 예: “${escapeHtml(kept[0].text)}”</p>` : '';
   if (!top.length) {
@@ -108,7 +112,8 @@ export function battleCard(ours, rival) {
       <p class="battle-text"><span class="battle-no">${i + 1}</span>“${escapeHtml(q.text)}”</p>
       <div class="battle-detail" id="battle-detail-${i}">${loadingNote('어느 AI가 꼽았는지 확인하는 중…')}</div></li>`).join('');
   return `<article class="card battle-card" id="battle"><p class="report-kicker">질문 자리 싸움</p>
-    <h2>${escapeHtml(josa(rival.brand, '이/가'))} 이긴 질문 ${lost.length}개</h2>
+    <h2>${relevantCount ? '우리 업종에서 ' : ''}${escapeHtml(josa(rival.brand, '이/가'))} 이긴 질문 ${relevantCount || lost.length}개</h2>
+    ${relevantCount && lost.length > relevantCount ? `<p class="battle-kept">다른 업종 질문 ${lost.length - relevantCount}개는 우리 가게와 거리가 있어 뺐어요.</p>` : ''}
     <p class="card-help">손님이 이렇게 물으면 AI는 ${escapeHtml(josa(rival.brand, '을/를'))} 꼽고 ${escapeHtml(josa(ours.brand, '은/는'))} 꼽지 않았어요. 어느 AI가 무엇을 보고 꼽았는지 보면 먼저 할 일이 보여요.</p>
     <div class="battle-verdict" id="battle-verdict">${loadingNote('근거가 된 곳을 모으는 중…')}</div>
     <ol class="battle-list">${items}</ol>${keptLine}</article>`;
@@ -138,6 +143,10 @@ export async function fillBattle(ours, rival) {
       box.innerHTML = `<p><span class="detail-label">꼽은 AI</span>${picked.map(({ a, hit }) => `<span class="pill">${escapeHtml(a.ai)}${hit.rank ? ` · ${hit.rank}번째` : ''}</span>`).join('')}</p>
         ${sources.size ? `<p><span class="detail-label">참고한 곳</span>${[...sources.values()].sort((x, y) => y.n - x.n).slice(0, 3).map((s) => `<span class="pill pill-source">${escapeHtml(s.place)}</span>`).join('')}</p>` : ''}`;
     });
+    // 근거가 잡힌 질문을 위로 올리고 번호를 다시 매긴다.
+    const list = nodes[0].parentElement;
+    nodes.sort((a, b) => Number(Boolean(b.querySelector('.pill'))) - Number(Boolean(a.querySelector('.pill'))))
+      .forEach((node, i) => { list.appendChild(node); node.querySelector('.battle-no').textContent = String(i + 1); });
     const best = [...tally.values()].sort((a, b) => b.n - a.n).slice(0, 2);
     verdict.innerHTML = best.length
       ? `<strong>${escapeHtml(josa(rival.brand, '이/가'))} 꼽힐 때 AI가 주로 참고한 곳: ${escapeHtml(best.map((b) => b.place).join(' · '))}</strong>

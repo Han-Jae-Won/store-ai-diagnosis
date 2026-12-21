@@ -31,3 +31,11 @@ test('입력한 이름에서 업종을 낱말로 짐작한다', () => {
   assert.equal(guessCategory(cats, '서면스터디카페'), 'study');
   assert.equal(guessCategory(cats, '햇살치과'), null);
 });
+import { battleQuestions } from '../public/js/features.js';
+test('옆 가게가 이긴 질문은 우리 업종 질문을 먼저 본다', () => {
+  const ours = { categories: [{ name: '메이크업', rank: 7 }], appearedQuestions: [{ slug: 'a', text: 'A' }], missingQuestions: [{ slug: 'm', text: '메이크업 질문' }] };
+  const rival = { appearedQuestions: [{ slug: 'g', text: '원예 도구', categoryName: '원예' }, { slug: 'k', text: '립 추천', categoryName: '메이크업' }, { slug: 'm', text: '메이크업 질문', categoryName: '메이크업' }] };
+  const { lost } = battleQuestions(ours, rival);
+  assert.deepEqual(lost.map((q) => q.slug), ['m', 'k', 'g']);
+  assert.equal(lost.filter((q) => q.relevant).length, 2);
+});

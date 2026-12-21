@@ -1,4 +1,4 @@
-import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText, weekTag } from './js/format.js';
+import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText, weekTag, josa } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
 import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, modeSwitch } from './js/components.js';
 import { shareCanvas, fillAnswers, battleCard, fillBattle, draftForDiagnosis, bindCopyButtons, readLastVisit, revisitBanner, hasNewWeek, localFinderCard, bindLocalFinder } from './js/features.js';
@@ -389,7 +389,7 @@ function compareCard(a, b) {
     return x ? `${x.label} ${Math.round(x.rate * 100)}%` : '-';
   };
   const winner = a.inclusionRate === b.inclusionRate ? '나온 비율이 같아요.'
-    : `${a.inclusionRate > b.inclusionRate ? a.brand : b.brand}이 AI 답변에 더 자주 나와요.`;
+    : `${josa(a.inclusionRate > b.inclusionRate ? a.brand : b.brand, '이/가')} AI 답변에 더 자주 나와요.`;
   return `<article class="card vs"><h2>나란히 비교</h2><p class="card-help">두 가게를 같은 기준으로 놓고 본 표예요. 나온 비율이 높을수록 AI 답에 자주 나와요.</p>
     <div class="vs-row vs-head"><span>${escapeHtml(a.brand)}</span><span class="vs-label">vs</span><span>${escapeHtml(b.brand)}</span></div>
     ${row('등급', a.grade.label, b.grade.label)}
