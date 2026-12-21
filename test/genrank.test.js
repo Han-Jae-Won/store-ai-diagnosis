@@ -165,7 +165,7 @@ test('빈 의자는 실제 답변에서 주인 몫이 낮은 질문을 먼저 �
     {
       question: { slug: 'ours', text: '지키는 질문' },
       week_start: '2026-12-20',
-      responses: [response(['우리동네가게']), response(['다른가게'])],
+      responses: [response(['우리동네가게']), response(['다른가게']), response(['또다른가게'])],
     },
   ], '우리동네가게');
 
