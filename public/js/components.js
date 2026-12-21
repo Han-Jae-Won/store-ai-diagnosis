@@ -1,15 +1,20 @@
 // 결과 화면에서 반복해 쓰는 작은 조각들.
 import { escapeHtml, weekLabel, personaOf, snapshotOf } from './format.js';
 
+export function trafficLight(level) {
+  const on = (n) => (level === n ? ` class="on-${n}"` : '');
+  return `<div class="traffic" aria-hidden="true"><span${on('red')}></span><span${on('yellow')}></span><span${on('green')}></span></div>`;
+}
+
 export function metricLine(label, value) {
   return `<div class="effect-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
 }
 
 export function jumpNav(data, rivalData) {
   const row = (brand, anchor) => `<div class="jump-row"><strong>${escapeHtml(brand)}</strong>
+    <button type="button" data-jump="content-pack">소개 글</button>
     <button type="button" data-jump="one-page-report">정리</button>
     <button type="button" data-jump="customer-question">손님 질문</button>
-    ${rivalData && rivalData.found && anchor === 'main' ? '<button type="button" data-jump="battle">자리 싸움</button>' : ''}
     <button type="button" data-jump="${anchor}-questions">빠진 질문</button>
     <button type="button" class="expert-jump" data-jump="${anchor}-ai">AI별</button>
     <button type="button" data-jump="${anchor}-prescription">먼저 할 일</button>
@@ -79,11 +84,11 @@ export function matchCustomerQuestion(data, query) {
   }
   return best && best.score >= 0.34 ? best : null;
 }
-export function customerQuestionCard(data, options = {}) {
+export function customerQuestionCard(data) {
   const examples = [...(data.missingQuestions || []), ...(data.appearedQuestions || [])].slice(0, 3);
-  return `<article class="card customer-question-card${options.lead ? ' is-lead' : ''}" id="customer-question">
-    <p class="report-kicker">${options.lead ? `${escapeHtml(data.brand)} · 손님 말로 시험한 결과` : '이름 진단에서 한 걸음 더'}</p>
-    <h2>${options.lead ? '이 질문에 우리 가게가 나올까?' : '손님 질문으로 시험해 보기'}</h2>
+  return `<article class="card customer-question-card" id="customer-question">
+    <p class="report-kicker">이름 진단에서 한 걸음 더</p>
+    <h2>손님 질문으로 시험해 보기</h2>
     <p class="card-help">손님이 실제로 물을 법한 말을 넣어 보세요. 실제 확인한 질문 중 가장 가까운 것과 맞춰, 지금 나오는지 안 나오는지 알려 드려요.</p>
     <div class="customer-question-form">
       <input id="customer-question-input" type="text" maxlength="100" placeholder="예: 산미 적고 고소한 원두 추천해 줘" aria-label="손님 질문">
@@ -91,12 +96,57 @@ export function customerQuestionCard(data, options = {}) {
     </div>
     ${examples.length ? `<div class="tag-list customer-examples">${examples.map((q) => `<button type="button" class="chip" data-customer-example="${escapeHtml(q.text)}">${escapeHtml(q.text)}</button>`).join('')}</div>` : ''}
     <div id="customer-question-result" aria-live="polite"></div>
-    <div id="customer-question-answers" class="customer-answers" aria-live="polite"></div>
   </article>`;
 }
+export function questionBattle(a, b) {
+  const aAppears = new Map((a.appearedQuestions || []).map((q) => [q.slug, q]));
+  const bAppears = new Map((b.appearedQuestions || []).map((q) => [q.slug, q]));
+  const aMissing = new Map((a.missingQuestions || []).map((q) => [q.slug, q]));
+  const bMissing = new Map((b.missingQuestions || []).map((q) => [q.slug, q]));
+  const lost = [...aMissing.values()].filter((q) => bAppears.has(q.slug));
+  const kept = [...aAppears.values()].filter((q) => bMissing.has(q.slug));
+  if (!lost.length && !kept.length) return '';
+  const list = (items, empty) => items.length
+    ? `<ul>${items.slice(0, 3).map((q) => `<li>“${escapeHtml(q.text)}”</li>`).join('')}</ul>`
+    : `<p>${empty}</p>`;
+  return `<div class="question-battle">
+    <h3>질문 자리 싸움</h3>
+    <div class="report-columns">
+      <section><h4>${escapeHtml(b.brand)}는 나오고 ${escapeHtml(a.brand)}는 빠진 자리</h4>${list(lost, '확인된 빼앗긴 자리가 없어요.')}</section>
+      <section><h4>${escapeHtml(a.brand)}만 지키는 자리</h4>${list(kept, '확인된 지키는 자리가 없어요.')}</section>
+    </div>
+  </div>`;
+}
+
+
 export function modeSwitch(mode) {
   return `<div class="mode-switch" role="group" aria-label="보기 방식">
     <button type="button" data-view-mode="easy" aria-pressed="${mode === 'easy'}">쉽게 보기<span>결론과 할 일만</span></button>
     <button type="button" data-view-mode="expert" aria-pressed="${mode === 'expert'}">자세히 보기<span>숫자와 근거까지</span></button>
   </div>`;
+}
+
+export function contentPackItems(data) {
+  return (data.missingQuestions || []).slice(0, 3).map((q) => {
+    const question = q.text.replace(/[?？]$/, '');
+    return {
+      question: q.text,
+      title: `${question}, ${data.brand}는 이렇게 답합니다`,
+      body: `[질문] ${q.text}\n[한 줄 답] ${data.brand}의 답은 ___입니다.\n[이유 3가지] 1) ___ 2) ___ 3) ___\n[확인할 정보] 위치·영업시간·대표 상품·가격은 ___입니다.\n[마무리] 궁금한 점은 ___로 문의해 주세요.`,
+    };
+  });
+}
+export function contentPackCard(data) {
+  const items = contentPackItems(data);
+  if (!items.length) return '';
+  return `<article class="card content-pack-card" id="content-pack">
+    <p class="report-kicker">순위표에서 끝나지 않게</p>
+    <h2>이번 주 소개 글 틀</h2>
+    <p class="card-help">안 나오는 질문마다 사장님이 바로 채워 올릴 수 있는 제목과 답안 틀을 만들었어요. 빈칸만 채워 복사해 쓰세요.</p>
+    ${items.map((item, i) => `<div class="prescription"><span class="prescription-number">${i + 1}</span><div>
+      <h3>${escapeHtml(item.title)}</h3>
+      <p>빠진 질문: “${escapeHtml(item.question)}”</p>
+      <button type="button" class="chip" data-copy-pack="${i}">제목과 답안 틀 복사</button>
+    </div></div>`).join('')}
+  </article>`;
 }
