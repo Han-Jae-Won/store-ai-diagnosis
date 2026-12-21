@@ -1,11 +1,6 @@
 // 결과 화면에서 반복해 쓰는 작은 조각들.
 import { escapeHtml, weekLabel, personaOf, snapshotOf } from './format.js';
 
-export function trafficLight(level) {
-  const on = (n) => (level === n ? ` class="on-${n}"` : '');
-  return `<div class="traffic" aria-hidden="true"><span${on('red')}></span><span${on('yellow')}></span><span${on('green')}></span></div>`;
-}
-
 export function metricLine(label, value) {
   return `<div class="effect-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
 }

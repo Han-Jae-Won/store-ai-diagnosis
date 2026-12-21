@@ -280,14 +280,14 @@ export async function bindLocalFinder({ weekStart } = {}) {
   const regions = options.regions || [];
   const sido = regions.filter((r) => !r.parent);
   const children = (slug) => regions.filter((r) => r.parent === slug);
-  const groups = sido.map((r) => `<optgroup label="${escapeHtml(r.name)}"><option value="${r.slug}">${escapeHtml(r.name)} 전체</option>${children(r.slug).map((c) => `<option value="${c.slug}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`).join('');
+  const groups = sido.map((r) => `<optgroup label="${escapeHtml(r.name)}"><option value="${escapeHtml(r.slug)}">${escapeHtml(r.name)} 전체</option>${children(r.slug).map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join('')}</optgroup>`).join('');
   const orphans = regions.filter((r) => r.parent && !sido.some((s) => s.slug === r.parent));
-  regionSel.innerHTML = `<option value="">동네 고르기</option>${groups}${orphans.map((c) => `<option value="${c.slug}">${escapeHtml(c.name)}</option>`).join('')}`;
+  regionSel.innerHTML = `<option value="">동네 고르기</option>${groups}${orphans.map((c) => `<option value="${escapeHtml(c.slug)}">${escapeHtml(c.name)}</option>`).join('')}`;
   regionSel.disabled = false;
   const fillCategories = (keep) => {
     const region = regions.find((r) => r.slug === regionSel.value);
     catSel.innerHTML = region
-      ? `<option value="">업종 고르기</option>${region.categories.map((c) => `<option value="${c.key}">${escapeHtml(c.name)}</option>`).join('')}`
+      ? `<option value="">업종 고르기</option>${region.categories.map((c) => `<option value="${escapeHtml(c.key)}">${escapeHtml(c.name)}</option>`).join('')}`
       : '<option value="">동네를 먼저 고르세요</option>';
     catSel.disabled = !region;
     if (keep && region && region.categories.some((c) => c.key === keep)) catSel.value = keep;

@@ -75,3 +75,10 @@ test('선택지 응답은 업종 이름을 한 번만 싣는다', async () => {
   assert.equal(body.names['services-health-dental'], '치과');
   assert.ok(body.regions.every((r) => r.categories.every((c) => typeof c === 'string')));
 });
+
+test('서버 캐시는 상한을 넘으면 오래된 것부터 지운다', () => {
+  const { cacheGet, cacheSet } = require('../lib/genrank');
+  for (let i = 0; i < 520; i += 1) cacheSet(`t:${i}`, i, 60000);
+  assert.equal(cacheGet('t:0'), null);
+  assert.equal(cacheGet('t:519'), 519);
+});
