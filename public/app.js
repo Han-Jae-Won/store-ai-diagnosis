@@ -361,7 +361,7 @@ function render(data, rivalData, options = {}) {
   sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
-  let html = seatCard(data) + modeSwitch(viewMode) + customerQuestionCard(data) + contentPackCard(data) + jumpNav(data, rivalData) + `<details class="evidence"><summary>근거 보기 — 순위·AI별 차이·지역·참고한 곳</summary>` + headCard(data) + onePageReport(data, rivalData);
+  let html = seatCard(data) + `<details class="evidence"><summary>더 해보기 — 손님 질문 시험·소개 글 틀</summary>` + customerQuestionCard(data) + contentPackCard(data) + `</details><details class="evidence"><summary>근거 보기 — 순위·AI별 차이·지역·참고한 곳</summary>` + modeSwitch(viewMode) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);
   if (rivalData && rivalData.found) {
     html += compareCard(data, rivalData) + headCard(rivalData);
     html += detailSection(data, true, 'main') + detailSection(rivalData, true, 'rival');
@@ -371,9 +371,8 @@ function render(data, rivalData, options = {}) {
   }
   html += `</details><button type="button" id="back-to-top" class="back-to-top" aria-label="맨 위로 이동">↑ 맨 위</button><div class="share-row">
     <button type="button" id="share-image">결과 이미지로 저장·공유</button>
-    <button type="button" id="copy-summary">요약 복사</button>
     <button type="button" id="copy-link">결과 주소 복사</button>
-    <button type="button" id="again">다른 가게 자리 보기</button></div>
+    <button type="button" id="again">다른 가게 찾기</button></div>
     <p class="trend-caption" style="text-align:center">함께 나오는 가게와 비교하려면 맨 위에서 “함께 나오는 가게와 나란히 비교하기”를 눌러 표시하세요.</p>`;
   resultBox.innerHTML = html;
   statusBox.hidden = true; resultBox.hidden = false;
@@ -462,7 +461,7 @@ function render(data, rivalData, options = {}) {
   document.querySelectorAll('[data-compare-rival]').forEach((button) => {
     button.addEventListener('click', () => diagnose(button.dataset.compareBase, button.dataset.compareRival));
   });
-  document.getElementById('copy-summary').addEventListener('click', async (e) => {
+  document.getElementById('copy-summary')?.addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText(summaryText(data, rivalData)); e.target.textContent = '요약 복사됐어요'; }
     catch { e.target.textContent = '복사에 실패했어요'; }
   });
