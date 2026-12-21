@@ -167,6 +167,22 @@ export function challengeStamp(data) {
   return `<div class="stamp stamp-${appeared ? 'success' : sameWeek ? 'doing' : 'yet'}"><strong>${stamp}</strong><span>${escapeHtml(note)}</span></div>`;
 }
 
+
+export function chairRow(seat) {
+  const perAi = seat.perAi || [];
+  if (!perAi.length) return '';
+  return `<div class="chair-row" aria-label="AI마다 처음 앉힌 이름">${perAi.map((item) =>
+    `<span class="mini-chair" title="${escapeHtml(item.name)}"><span aria-hidden="true">🪑</span><small>${escapeHtml(item.name)}</small></span>`).join('')}</div>
+    <p class="seat-meta">의자마다 AI가 처음 앉힌 이름이에요. 이름이 제각각이면 자리가 흔들리는 거예요.</p>`;
+}
+export function seatMap(allSeats) {
+  const seats = allSeats || [];
+  if (seats.length < 4) return '';
+  return `<div class="seat-map" aria-label="질문 자리 지도">${seats.map((seat) =>
+    `<span class="map-seat map-${escapeHtml(seat.state)}" title="${escapeHtml(seat.stateLabel)} · ${escapeHtml(seat.text)}">🪑<small>${escapeHtml(seat.stateLabel.replace(' 자리',''))}</small></span>`).join('')}</div>
+    <p class="seat-meta">자리 지도예요. 노란 의자가 빈 자리, 파란 의자가 흔들리는 자리예요.</p>`;
+}
+
 export function seatCard(data) {
   const seats = data.seats || [];
   if (!seats.length) return '';
@@ -187,6 +203,8 @@ export function seatCard(data) {
       <h3>“${escapeHtml(seat.text)}”</h3>
       <p>${owner}</p>
       <p class="seat-meta">이 질문에 나온 이름 ${seat.distinctBrands}개 · AI ${seat.modelCount || '-'}곳 답변 기준</p>
+      ${chairRow(seat)}
+      ${seat.evidence ? `<details class="evidence-scene"><summary>실제 답변 장면 보기</summary><p>“${escapeHtml(seat.evidence)}…”</p></details>` : ''}
       ${domains ? `<p class="seat-meta">AI가 참고한 곳: ${escapeHtml(domains)}</p>` : ''}
       <button type="button" class="seat-pick" data-seat-pick="${i}">${seat.state === 'ours' ? '이 자리 지키기' : '이 자리 노리기'}</button>
     </article>`;
@@ -196,6 +214,7 @@ export function seatCard(data) {
     <h2>${escapeHtml(data.brand)}가 노릴 자리 하나를 고르세요</h2>
     <p class="card-help">질문마다 실제 AI 답변을 세어, 주인이 약한 자리부터 보여 줘요. ${escapeHtml(summaryText)}</p>
     ${challengeStamp(data)}
+    ${seatMap(data.allSeats)}
     <div class="seat-grid">${cards}</div>
     <div id="challenge-box" aria-live="polite"></div>
   </article>`;
@@ -220,6 +239,7 @@ export function challengeHtml(data, seat) {
       <li><strong>승패 기준:</strong> ${escapeHtml(win)}</li>
     </ol>
     <button type="button" class="seat-pick" data-copy-challenge>도전장 복사</button>
+    <button type="button" class="seat-pick poster-button" data-poster-challenge>도전장 그림 저장</button>
     <p class="trend-caption">${data.weekStart ? `${escapeHtml(weekLabel(data.weekStart))} 주 확인 · ` : ''}출처: GenRank.com</p>
   </section>`;
 }

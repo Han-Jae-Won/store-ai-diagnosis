@@ -1,6 +1,6 @@
 import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
-import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, contentPackCard, contentPackItems, questionBattle, modeSwitch, seatCard, challengeHtml, challengeText } from './js/components.js';
+import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, contentPackCard, contentPackItems, questionBattle, modeSwitch, seatCard, challengeHtml, challengeText, chairRow, seatMap } from './js/components.js';
 
 const form = document.getElementById('search-form');
 const input = document.getElementById('query');
@@ -27,7 +27,7 @@ function showError(message, retry) {
 async function fetchDiagnosis(query) {
   let response;
   try {
-    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=7`, {
+    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=8`, {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {
@@ -387,6 +387,8 @@ function render(data, rivalData, options = {}) {
       try { localStorage.setItem('seat-challenge', JSON.stringify({ brand: data.brand, slug: seat.slug, text: seat.text, weekStart: data.weekStart, pickedAt: new Date().toISOString() })); } catch { /* 무시 */ }
       box.innerHTML = challengeHtml(data, seat);
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const poster = box.querySelector('[data-poster-challenge]');
+      if (poster) poster.addEventListener('click', () => downloadChallengePoster(data, seat));
       const copy = box.querySelector('[data-copy-challenge]');
       if (copy) copy.addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(challengeText(data, seat)); copy.textContent = '도전장 복사됐어요'; }
@@ -473,6 +475,39 @@ function render(data, rivalData, options = {}) {
     input.value = ''; input.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 }
+
+function downloadChallengePoster(data, seat) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff8e8'; x.fillRect(0, 0, 1080, 1350);
+  x.strokeStyle = '#b57f00'; x.lineWidth = 10; x.setLineDash([28, 18]); x.strokeRect(48, 48, 984, 1254); x.setLineDash([]);
+  x.fillStyle = '#b57f00'; x.font = '900 44px sans-serif'; x.fillText('이번 주 빈 의자 도전장', 92, 150);
+  x.fillStyle = '#17202b'; x.font = '900 84px sans-serif'; x.fillText(data.brand, 92, 270);
+  x.font = '800 52px sans-serif';
+  const wrap = (text, y, max) => {
+    let line = '';
+    for (const word of String(text).split(' ')) {
+      if (x.measureText(line + word).width > max) { x.fillText(line, 92, y); y += 72; line = ''; }
+      line += word + ' ';
+    }
+    x.fillText(line, 92, y); return y + 72;
+  };
+  let y = wrap(`노릴 자리: “${seat.text}”`, 410, 880);
+  x.font = '700 44px sans-serif'; x.fillStyle = '#5b6a7a';
+  y = wrap(`${seat.stateLabel} · 답변 ${seat.answers}개 중 가장 많이 나온 이름 ${seat.topCount}개`, y + 20, 880);
+  x.fillStyle = '#17202b'; x.font = '400 150px sans-serif'; x.fillText('🪑', 430, y + 190);
+  x.font = '700 40px sans-serif'; x.fillStyle = '#5b6a7a';
+  x.fillText(`${data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · ` : ''}출처: GenRank.com`, 92, 1210);
+  x.fillText(location.host, 92, 1270);
+  c.toBlob(async (blob) => {
+    const file = new File([blob], `${data.brand}-빈의자-도전장.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: `${data.brand}의 빈 의자 도전장` }); return; } catch { /* 저장으로 전환 */ }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    URL.revokeObjectURL(a.href);
+  }, 'image/png');
+}
 function downloadCard(data, rivalData) {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
@@ -528,10 +563,12 @@ async function loadBoard(keyword) {
     if (week) week.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주` : '';
     const summary = data.seatSummary || {};
     body.innerHTML = `<p class="board-summary">${escapeHtml(data.category.name)} 질문 자리 ${summary.total || 0}개 중 빈 자리 ${summary.empty || 0}개, 흔들리는 자리 ${summary.shaking || 0}개예요.</p>
+      ${seatMap(data.allSeats)}
       <div class="seat-grid">${data.seats.map((seat) => `<article class="seat seat-${escapeHtml(seat.state)}">
         <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🪑</span></div>
         <h3>“${escapeHtml(seat.text)}”</h3>
         <p>${seat.topBrand ? `가장 많이 나온 이름은 ${escapeHtml(seat.topBrand)}, 답변 ${seat.answers}개 중 ${seat.topCount}개예요.` : `답변 ${seat.answers}개를 확인했어요.`}</p>
+        ${chairRow(seat)}
         <button type="button" class="seat-pick" data-board-pick="${escapeHtml(seat.text)}">이 자리 도전하기</button>
       </article>`).join('')}</div>`;
     body.querySelectorAll('[data-board-pick]').forEach((button) => {
