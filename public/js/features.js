@@ -55,13 +55,13 @@ export function answerBubbles(answers, store, { limit = 5 } = {}) {
 }
 
 export async function fillAnswers(box, slug, store, weekStart) {
-  box.innerHTML = loadingNote('AI 여섯 곳이 이 질문에 어떻게 답했는지 불러오는 중이에요…');
+  box.innerHTML = loadingNote('AI들이 이 질문에 어떻게 답했는지 불러오는 중이에요…');
   try {
     const { questions } = await getJson(`/api/questions?slugs=${encodeURIComponent(slug)}`);
     const q = questions[0];
-    box.innerHTML = `<h3 class="question-subtitle">AI 여섯 곳은 이렇게 답했어요</h3>
+    box.innerHTML = `<h3 class="question-subtitle">AI ${q.answers.length}곳은 이렇게 답했어요</h3>
       ${answerBubbles(q.answers, store)}
-      <p class="trend-caption">${escapeHtml(weekTag(q.weekStart || weekStart) || '최근 측정')} 답 · 숫자는 그 AI가 꼽은 순서 · 출처: GenRank.com</p>`;
+      <p class="trend-caption">이 질문의 최근 측정: ${escapeHtml(weekTag(q.weekStart || weekStart) || '확인 중')} · 숫자는 그 AI가 꼽은 순서 · 출처: GenRank.com</p>`;
   } catch (e) {
     const id = `retry-${slug.replace(/[^a-z0-9]/gi, '')}`;
     box.innerHTML = errorNote(e.message, id);
@@ -243,14 +243,18 @@ export function hasNewWeek(brand, currentWeek) {
 // ---------- 동네·업종으로 보기 ----------
 let optionsPromise = null;
 function loadOptions() {
-  if (!optionsPromise) optionsPromise = getJson('/api/local').catch((e) => { optionsPromise = null; throw e; });
+  if (!optionsPromise) {
+    optionsPromise = getJson('/api/local')
+      .then((o) => ({ regions: (o.regions || []).map((r) => ({ ...r, categories: (r.categories || []).map((key) => ({ key, name: (o.names || {})[key] || key })) })) }))
+      .catch((e) => { optionsPromise = null; throw e; });
+  }
   return optionsPromise;
 }
 export function localFinderCard({ query = '', standalone = false } = {}) {
   return `<article class="card local-card" id="local-finder">
     <p class="report-kicker">${standalone ? '작은 동네 가게라면' : '이름이 안 잡힐 때 다음 단계'}</p>
     <h2>우리 동네에서 AI가 대신 꼽은 가게</h2>
-    <p class="card-help">가게 이름 대신 <strong>동네와 업종</strong>을 고르세요. 손님이 “○○ 카페 추천해 줘”라고 물을 때 AI 여섯 곳이 꼽은 가게와, AI가 근거로 삼은 곳을 보여 드려요. 그곳에 우리 가게를 올리는 게 첫 번째 할 일이에요.</p>
+    <p class="card-help">가게 이름 대신 <strong>동네와 업종</strong>을 고르세요. 손님이 “○○ 카페 추천해 줘”라고 물을 때 AI들이 꼽은 가게와, AI가 근거로 삼은 곳을 보여 드려요. 그곳에 우리 가게를 올리는 게 첫 번째 할 일이에요.</p>
     <div class="local-form">
       <label>동네<select id="local-region" disabled><option value="">불러오는 중…</option></select></label>
       <label>업종<select id="local-category" disabled><option value="">동네를 먼저 고르세요</option></select></label>
@@ -337,7 +341,7 @@ async function showLocal(region, category, rawQuery, weekStart, regionInfo) {
       ${places ? `<ol class="place-list">${places}</ol>` : '<p class="empty-note">이 질문에는 가게를 꼽은 AI 답이 아직 없어요. 먼저 올리는 가게가 자리를 잡기 좋은 빈자리예요.</p>'}
       <h3 class="question-subtitle">우리 가게도 여기 있어야 해요 <small>AI가 근거로 삼은 곳 · 하면 체크</small></h3>
       ${sources || '<p class="empty-note">AI가 근거로 단 링크가 거의 없어요. 네이버 플레이스·카카오맵 가게 정보부터 정확히 등록하세요.</p>'}
-      <details class="answers-more"><summary>AI 여섯 곳의 답 그대로 보기</summary>${answerBubbles(data.answers, store)}</details>
+      <details class="answers-more"><summary>AI마다 한 답 그대로 보기</summary>${answerBubbles(data.answers, store)}</details>
       ${draftBlock({ brand: query || '', category: data.category.name, region: data.region.name.replace(/(특별|광역)?시$|특별자치도$|도$/, ''), questions: [data.question.text], places: data.sources.map((s) => s.name) }, 'local-draft')}
       <p class="trend-caption">${escapeHtml(sourceLine(data.weekStart || weekStart))}</p>`;
     out.querySelectorAll('[data-local-check]').forEach((box) => box.addEventListener('change', () => {

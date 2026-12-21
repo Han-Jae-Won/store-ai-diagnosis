@@ -66,3 +66,12 @@ test('동네·업종 결과를 지역 질문 slug로 받아 온다', async () =>
   await localAnswers('gwangju', 'services-health-dental');
   assert.equal(calls.length, before);
 });
+
+test('선택지 응답은 업종 이름을 한 번만 싣는다', async () => {
+  const handler = require('../api/local');
+  let body;
+  const res = { setHeader() {}, status() { return this; }, json(b) { body = b; } };
+  await handler({ query: {} }, res);
+  assert.equal(body.names['services-health-dental'], '치과');
+  assert.ok(body.regions.every((r) => r.categories.every((c) => typeof c === 'string')));
+});
