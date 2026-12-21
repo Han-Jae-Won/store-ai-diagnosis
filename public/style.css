@@ -587,3 +587,24 @@ button:active { transform: scale(.98); }
 .challenge ol { margin:12px 0; padding-left:22px; }
 .challenge li { margin:7px 0; }
 @media (max-width:760px) { .seat-grid { grid-template-columns:1fr; } }
+
+/* 빈 의자 게시판·도장·근거 칸 */
+.board { margin:22px 0; padding:18px; border:2px solid #f0c36d; border-radius:20px; background:linear-gradient(180deg,#fffaf0,#fff); text-align:left; }
+.board-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.board-head h2 { margin:2px 0 0; font-size:24px; }
+.board-week { flex:none; padding:6px 10px; border-radius:999px; background:#17202b; color:#fff; font-size:12.5px; font-weight:900; }
+.board-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+.board-tabs button { min-height:44px; padding:9px 16px; border:1.5px solid var(--line); border-radius:999px; background:#fff; font:inherit; font-weight:900; cursor:pointer; }
+.board-tabs button[aria-pressed="true"] { background:#b57f00; border-color:#b57f00; color:#fff; }
+.board-summary { font-weight:800; }
+.board-note { color:var(--muted); font-size:13.5px; }
+.stamp { display:grid; gap:3px; margin-top:14px; padding:14px 16px; border:2px dashed #b57f00; border-radius:14px; background:#fffdf6; transform:rotate(-.4deg); }
+.stamp strong { font-size:20px; letter-spacing:.04em; }
+.stamp-success { border-color:var(--accent); background:#f3fbf6; }
+.stamp-success strong { color:var(--accent); }
+.stamp-yet { border-color:#d84a3a; background:#fff7f5; }
+.stamp-yet strong { color:#d84a3a; }
+.evidence { margin:14px 0; }
+.evidence > summary { min-height:52px; padding:14px 16px; border:1.5px solid var(--line); border-radius:14px; background:#fff; font-weight:900; cursor:pointer; list-style:none; }
+.evidence > summary::-webkit-details-marker { display:none; }
+.evidence[open] > summary { margin-bottom:12px; }

@@ -152,6 +152,21 @@ export function contentPackCard(data) {
   </article>`;
 }
 
+export function challengeStamp(data) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('seat-challenge') || 'null'); } catch { saved = null; }
+  if (!saved || saved.brand !== data.brand) return '';
+  const appeared = (data.appearedQuestions || []).some((q) => q.slug === saved.slug);
+  const sameWeek = saved.weekStart && saved.weekStart === data.weekStart;
+  const stamp = appeared ? '자리 차지 성공' : sameWeek ? '도전 중' : '아직 빈 자리';
+  const note = appeared
+    ? `“${saved.text}” 답변에 ${data.brand}가 나왔어요.`
+    : sameWeek
+      ? `“${saved.text}” 자리에 도전 중이에요. 다음 확인 주에 도장이 찍혀요.`
+      : `“${saved.text}” 답변에 아직 ${data.brand}가 없어요. 소개 글 틀부터 다시 채워 보세요.`;
+  return `<div class="stamp stamp-${appeared ? 'success' : sameWeek ? 'doing' : 'yet'}"><strong>${stamp}</strong><span>${escapeHtml(note)}</span></div>`;
+}
+
 export function seatCard(data) {
   const seats = data.seats || [];
   if (!seats.length) return '';
@@ -180,6 +195,7 @@ export function seatCard(data) {
     <p class="report-kicker">이번 주 빈 의자</p>
     <h2>${escapeHtml(data.brand)}가 노릴 자리 하나를 고르세요</h2>
     <p class="card-help">질문마다 실제 AI 답변을 세어, 주인이 약한 자리부터 보여 줘요. ${escapeHtml(summaryText)}</p>
+    ${challengeStamp(data)}
     <div class="seat-grid">${cards}</div>
     <div id="challenge-box" aria-live="polite"></div>
   </article>`;

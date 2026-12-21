@@ -361,7 +361,7 @@ function render(data, rivalData, options = {}) {
   sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
-  let html = seatCard(data) + modeSwitch(viewMode) + customerQuestionCard(data) + contentPackCard(data) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);
+  let html = seatCard(data) + modeSwitch(viewMode) + customerQuestionCard(data) + contentPackCard(data) + jumpNav(data, rivalData) + `<details class="evidence"><summary>근거 보기 — 순위·AI별 차이·지역·참고한 곳</summary>` + headCard(data) + onePageReport(data, rivalData);
   if (rivalData && rivalData.found) {
     html += compareCard(data, rivalData) + headCard(rivalData);
     html += detailSection(data, true, 'main') + detailSection(rivalData, true, 'rival');
@@ -369,7 +369,7 @@ function render(data, rivalData, options = {}) {
     if (rivalData) html += `<article class="card"><h2>${escapeHtml(rivalData.query)}</h2><p class="empty-note">${rivalData.error ? escapeHtml(rivalData.error) : '아직 AI가 모르는 가게라 비교할 측정값이 없어요. 그 자체가 격차예요.'}</p></article>`;
     html += detailSection(data, false, 'main');
   }
-  html += `<button type="button" id="back-to-top" class="back-to-top" aria-label="맨 위로 이동">↑ 맨 위</button><div class="share-row">
+  html += `</details><button type="button" id="back-to-top" class="back-to-top" aria-label="맨 위로 이동">↑ 맨 위</button><div class="share-row">
     <button type="button" id="share-image">결과 이미지로 저장·공유</button>
     <button type="button" id="copy-summary">요약 복사</button>
     <button type="button" id="copy-link">결과 주소 복사</button>
@@ -384,6 +384,7 @@ function render(data, rivalData, options = {}) {
       const seat = (data.seats || [])[Number(button.dataset.seatPick)];
       const box = document.getElementById('challenge-box');
       if (!seat || !box) return;
+      try { localStorage.setItem('seat-challenge', JSON.stringify({ brand: data.brand, slug: seat.slug, text: seat.text, weekStart: data.weekStart, pickedAt: new Date().toISOString() })); } catch { /* 무시 */ }
       box.innerHTML = challengeHtml(data, seat);
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       const copy = box.querySelector('[data-copy-challenge]');
@@ -432,6 +433,8 @@ function render(data, rivalData, options = {}) {
   document.querySelectorAll('[data-jump]').forEach((button) => {
     button.addEventListener('click', () => {
       const target = document.getElementById(button.dataset.jump);
+      const evidence = target && target.closest('details.evidence');
+      if (evidence) evidence.open = true;
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
@@ -510,6 +513,44 @@ document.querySelectorAll('[data-example]').forEach((b) => b.addEventListener('c
 document.querySelectorAll('[data-vs-example]').forEach((b) => b.addEventListener('click', () => {
   const [a, v] = b.dataset.vsExample.split('|'); diagnose(a, v);
 }));
+
+// 가게 이름 없이 보는 게시판. 업종을 고르면 그 종류의 빈 자리부터 보여 준다.
+async function loadBoard(keyword) {
+  const body = document.getElementById('board-body');
+  const week = document.getElementById('board-week');
+  if (!body) return;
+  document.querySelectorAll('[data-board]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.board === keyword)));
+  body.innerHTML = '<p class="empty-note">이번 주 자리를 세고 있어요…</p>';
+  try {
+    const response = await fetch(`/api/board?q=${encodeURIComponent(keyword)}`, { signal: AbortSignal.timeout(40000) });
+    const data = await response.json().catch(() => null);
+    if (!response.ok || !data || !data.found || !(data.seats || []).length) throw new Error('board');
+    if (week) week.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주` : '';
+    const summary = data.seatSummary || {};
+    body.innerHTML = `<p class="board-summary">${escapeHtml(data.category.name)} 질문 자리 ${summary.total || 0}개 중 빈 자리 ${summary.empty || 0}개, 흔들리는 자리 ${summary.shaking || 0}개예요.</p>
+      <div class="seat-grid">${data.seats.map((seat) => `<article class="seat seat-${escapeHtml(seat.state)}">
+        <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🪑</span></div>
+        <h3>“${escapeHtml(seat.text)}”</h3>
+        <p>${seat.topBrand ? `가장 많이 나온 이름은 ${escapeHtml(seat.topBrand)}, 답변 ${seat.answers}개 중 ${seat.topCount}개예요.` : `답변 ${seat.answers}개를 확인했어요.`}</p>
+        <button type="button" class="seat-pick" data-board-pick="${escapeHtml(seat.text)}">이 자리 도전하기</button>
+      </article>`).join('')}</div>`;
+    body.querySelectorAll('[data-board-pick]').forEach((button) => {
+      button.addEventListener('click', () => {
+        try { localStorage.setItem('seat-board-pick', button.dataset.boardPick); } catch { /* 무시 */ }
+        input.placeholder = `“${button.dataset.boardPick}” 자리에 도전할 가게 이름`;
+        input.focus();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  } catch {
+    body.innerHTML = '<p class="empty-note">게시판을 불러오지 못했어요. 아래에 가게 이름을 넣으면 바로 자리를 볼 수 있어요.</p>';
+  }
+}
+document.querySelectorAll('[data-board]').forEach((button) => {
+  button.addEventListener('click', () => loadBoard(button.dataset.board));
+});
+loadBoard('커피');
+
 renderRecent();
 if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '');
 
