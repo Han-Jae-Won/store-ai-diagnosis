@@ -133,7 +133,7 @@ export async function fillBattle(ours, rival) {
     });
     const best = [...tally.values()].sort((a, b) => b.n - a.n).slice(0, 2);
     verdict.innerHTML = best.length
-      ? `<strong>${escapeHtml(josa(rival.brand, '은/는'))} 주로 ${escapeHtml(josa(best.map((b) => b.place).join('·'), '을/를'))} 근거로 꼽혀요.</strong>
+      ? `<strong>${escapeHtml(josa(rival.brand, '이/가'))} 꼽힐 때 AI가 주로 참고한 곳: ${escapeHtml(best.map((b) => b.place).join(' · '))}</strong>
          <p>먼저 할 일: ${escapeHtml(best[0].place)} — ${escapeHtml(best[0].todo)}</p>`
       : `<strong>AI가 근거로 단 링크가 거의 없어요.</strong><p>이럴 땐 아래 질문에 맞는 가게 소개·후기부터 채우는 게 먼저예요.</p>`;
   } catch (e) {

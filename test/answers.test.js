@@ -82,3 +82,14 @@ test('서버 캐시는 상한을 넘으면 오래된 것부터 지운다', () =>
   assert.equal(cacheGet('t:0'), null);
   assert.equal(cacheGet('t:519'), 519);
 });
+
+test('검색 결과가 입력과 다른 가게면 고르지 않는다', () => {
+  const { pickEntity } = require('../lib/genrank');
+  const list = [{ id: 'a', name: '필오카페' }, { id: 'b', name: '올리브영', aliases: ['OLIVE YOUNG'] }, { id: 'c', name: '스타벅스 코리아' }];
+  assert.equal(pickEntity(list, '광주 우리동네카페'), null);
+  assert.equal(pickEntity(list, '올리브영').id, 'b');
+  assert.equal(pickEntity(list, '올리브영 강남점').id, 'b');
+  assert.equal(pickEntity(list, 'olive young').id, 'b');
+  assert.equal(pickEntity(list, '스타벅스').id, 'c');
+  assert.equal(pickEntity([], '아무거나'), null);
+});
