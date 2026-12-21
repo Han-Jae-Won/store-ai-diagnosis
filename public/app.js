@@ -335,7 +335,7 @@ function compareCard(a, b) {
 }
 
 function renderUnknown(data) {
-  sourceLine.textContent = '출처: GenRank.com';
+  sourceLine.innerHTML = '출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>';
   resultBox.innerHTML = `<article class="card unknown"><p class="big" aria-hidden="true">🔍</p>
     <h2>아직 AI가 모르는 가게예요</h2>
     <p>“${escapeHtml(data.query)}”은(는) 최근 확인에서 AI 답변에 나옴하지 않았어요. AI가 참고할 가게 소개와 후기가 웹에 쌓이면 다음 확인부터 잡힐 수 있어요.</p></article>
@@ -358,7 +358,7 @@ function renderUnknown(data) {
 }
 function render(data, rivalData, options = {}) {
   if (!data.found) { renderUnknown(data); return; }
-  sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
+  sourceLine.innerHTML = `${data.weekStart ? `${escapeHtml(weekLabel(data.weekStart))} 주 확인 · ` : ''}출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a>`;
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
   let html = seatCard(data) + `<details class="evidence"><summary>더 해보기 — 손님 질문으로 시험해 보기</summary>` + customerQuestionCard(data) + contentPackCard(data) + `</details><details class="evidence"><summary>근거 보기 — 순위·AI별 차이·지역·참고한 곳</summary>` + modeSwitch(viewMode) + jumpNav(data, rivalData) + headCard(data) + onePageReport(data, rivalData);

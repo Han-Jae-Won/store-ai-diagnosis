@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://store-ai-diagnosis-111-40b9.vercel.app/sitemap.xml

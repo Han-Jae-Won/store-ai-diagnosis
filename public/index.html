@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI 추천 실종 전단 — 우리 가게를 찾습니다</title>
   <meta name="description" content="손님이 AI에게 물었을 때 우리 가게가 사라진 질문을 찾아 실종 전단을 만들고, 다음 주에 다시 나타났는지 확인합니다.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://store-ai-diagnosis-111-40b9.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI 추천 실종 전단 — 우리 가게를 찾습니다">
+  <meta property="og:description" content="손님이 AI에게 물었을 때 우리 가게가 사라진 질문을 찾아 실종 전단을 만들고, 다음 주에 다시 나타났는지 확인합니다.">
+  <meta property="og:url" content="https://store-ai-diagnosis-111-40b9.vercel.app/">
+  <meta property="og:image" content="https://store-ai-diagnosis-111-40b9.vercel.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -45,7 +53,7 @@
           <button type="button" data-board="음식" aria-pressed="false">음식</button>
         </div>
         <div id="board-body" class="board-body" aria-live="polite"><p class="empty-note">이번 주 실종 신고를 모으고 있어요…</p></div>
-        <p class="board-note">질문 하나를 고른 뒤 우리 가게 이름을 넣으면 찾기 전단이 나옵니다. 출처: GenRank.com</p>
+        <p class="board-note">질문 하나를 고른 뒤 우리 가게 이름을 넣으면 찾기 전단이 나옵니다. 출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>
       </section>
       <div id="recent" class="recent" hidden></div>
     </header>
@@ -54,8 +62,9 @@
     <section id="result" class="result" hidden></section>
 
     <footer class="footer">
-      <p id="source-line">출처: GenRank.com</p>
+      <p id="source-line">출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a></p>
       <p>AI 답변은 매주 다시 확인해요. 다음 주에 다시 보면 우리 가게가 나타났는지 알 수 있어요.</p>
+      <p>예시로 바로 보기: <a href="/?q=프릳츠">프릳츠 실종 전단</a> · <a href="/?q=쿠팡">쿠팡 실종 전단</a> · <a href="/?q=올리브영">올리브영 실종 전단</a></p>
     </footer>
     </main>
 

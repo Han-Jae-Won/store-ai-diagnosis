@@ -67,7 +67,14 @@
 
 ## 자료
 
-GenRank.com API(https://www.genrank.com/api/v2)를 서버에서 호출합니다.
+GenRank.com API(https://www.genrank.com/api/v2)를 서버에서 호출합니다. 실제로 쓰는 경로는 이렇습니다.
+
+- `GET /api/v2/entities/search?q=...` — 가게 찾기
+- `GET /api/v2/entities/{id}/overview` — 가게 개요와 질문별 나온 기록
+- `GET /api/v2/entities/{id}` — 가게 상세
+- `GET /api/v2/categories?q=...&limit=50` — 종류 찾기
+- `GET /api/v2/categories/{key}/questions` — 종류의 손님 질문 목록
+- `GET /api/v2/questions/results?slugs=...` — 질문별 실제 AI 답변 한 번에 받기
 
 - 가게를 찾은 뒤 개요를 받아, 질문별 나온 기록을 AI 서비스별로 합산합니다.
 - 순위 추이, 함께 나오는 가게, 참고한 곳, 지역 순위를 함께 엮어 진단합니다.
