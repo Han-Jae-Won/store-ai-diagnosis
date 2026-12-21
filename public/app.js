@@ -1,4 +1,4 @@
-import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText } from './js/format.js';
+import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText, weekTag } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
 import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, modeSwitch } from './js/components.js';
 import { fillAnswers, battleCard, fillBattle, draftForDiagnosis, bindCopyButtons, readLastVisit, revisitBanner, hasNewWeek, localFinderCard, bindLocalFinder } from './js/features.js';
@@ -15,18 +15,22 @@ const sourceLine = document.getElementById('source-line');
 const recentBox = document.getElementById('recent');
 const weekText = document.getElementById('week-text');
 let knownWeekStart = null;
+let nextMeasureWeek = null;
 // 첫 화면(맨 위 안내)과 맨 아래 출처 줄에 같은 기준 주를 적는다.
 function showWeek(weekStart) {
   if (weekStart) knownWeekStart = weekStart;
   const text = sourceText(knownWeekStart);
-  weekText.textContent = knownWeekStart ? `기준 ${text}` : text;
+  // 다음 측정일을 함께 적어 고친 뒤 언제 다시 열면 되는지 첫 화면에서 보이게 한다.
+  const next = nextMeasureWeek ? ` · 다음 측정 ${Number(nextMeasureWeek.slice(5, 7))}.${nextMeasureWeek.slice(8, 10)}(일)` : '';
+  weekText.textContent = knownWeekStart ? `기준 ${weekTag(knownWeekStart)}${next} · 출처: GenRank.com` : text;
   sourceLine.textContent = text;
 }
 async function loadWeek() {
   try {
     const response = await fetch('/api/week', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
     const week = response.ok ? await response.json() : null;
-    if (week && week.weekStart && !knownWeekStart) { showWeek(week.weekStart); renderRecent(); }
+    if (week && week.nextWeekStart) nextMeasureWeek = week.measuringWeekStart || week.nextWeekStart;
+    if (week && week.weekStart && !knownWeekStart) { showWeek(week.weekStart); renderRecent(); } else if (nextMeasureWeek) showWeek(null);
   } catch { /* 측정 주를 못 불러와도 출처 표기는 그대로 둔다 */ }
 }
 const pageParams = new URLSearchParams(location.search);
