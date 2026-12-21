@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { weekTag, sourceText } from '../public/js/format.js';
+
+test('GenRank 주 번호와 같게 센다', () => {
+  assert.equal(weekTag('2026-12-20'), '2026-52주 (12.20 측정)');
+  assert.equal(weekTag('2026-12-13'), '2026-51주 (12.13 측정)');
+  assert.equal(weekTag('2026-12-27'), '2026-53주 (12.27 측정)');
+  assert.equal(weekTag('2027-01-03'), '2027-01주 (01.03 측정)');
+});
+test('측정 주가 없으면 출처만 적는다', () => {
+  assert.equal(weekTag(null), '');
+  assert.equal(sourceText(null), '출처: GenRank.com');
+  assert.equal(sourceText('2026-12-20'), '2026-52주 (12.20 측정) · 출처: GenRank.com');
+});

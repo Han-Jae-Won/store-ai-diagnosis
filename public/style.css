@@ -599,3 +599,8 @@ button:active { transform: scale(.98); }
   .search-panel, .search-panel[data-mode="single"] { grid-template-columns: 1fr; padding: 14px; }
   .search-panel button[type="submit"] { width: 100%; }
 }
+
+/* 첫 화면 기준 측정 주 · 출처 */
+.week-line { display: inline-flex; align-items: center; gap: 7px; margin: 10px auto 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.week-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+@media (max-width: 640px) { .week-line { font-size: 12.5px; padding: 5px 10px; } }

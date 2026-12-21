@@ -1,4 +1,4 @@
-import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf } from './js/format.js';
+import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
 import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, questionBattle, modeSwitch } from './js/components.js';
 
@@ -12,6 +12,22 @@ const statusBox = document.getElementById('status');
 const resultBox = document.getElementById('result');
 const sourceLine = document.getElementById('source-line');
 const recentBox = document.getElementById('recent');
+const weekText = document.getElementById('week-text');
+let knownWeekStart = null;
+// 첫 화면(맨 위 안내)과 맨 아래 출처 줄에 같은 기준 주를 적는다.
+function showWeek(weekStart) {
+  if (weekStart) knownWeekStart = weekStart;
+  const text = sourceText(knownWeekStart);
+  weekText.textContent = knownWeekStart ? `기준 ${text}` : text;
+  sourceLine.textContent = text;
+}
+async function loadWeek() {
+  try {
+    const response = await fetch('/api/week', { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+    const week = response.ok ? await response.json() : null;
+    if (week && week.weekStart && !knownWeekStart) showWeek(week.weekStart);
+  } catch { /* 측정 주를 못 불러와도 출처 표기는 그대로 둔다 */ }
+}
 const pageParams = new URLSearchParams(location.search);
 let lastData = null;
 let currentMode = 'ask';
@@ -358,7 +374,7 @@ function compareCard(a, b) {
 }
 
 function renderUnknown(data) {
-  sourceLine.textContent = '출처: GenRank.com';
+  showWeek(null);
   resultBox.innerHTML = `<article class="card unknown"><p class="big" aria-hidden="true">🔍</p>
     <h2>아직 AI가 모르는 가게예요</h2>
     <p>“${escapeHtml(data.query)}”은(는) 최근 확인에서 AI 답변에 나옴하지 않았어요. AI가 참고할 가게 소개와 후기가 웹에 쌓이면 다음 확인부터 잡힐 수 있어요.</p></article>
@@ -381,7 +397,7 @@ function renderUnknown(data) {
 }
 function render(data, rivalData, options = {}) {
   if (!data.found) { renderUnknown(data); return; }
-  sourceLine.textContent = data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · 출처: GenRank.com` : '출처: GenRank.com';
+  showWeek(data.weekStart);
   const viewMode = localStorage.getItem('view-mode') === 'expert' ? 'expert' : 'easy';
   resultBox.dataset.mode = viewMode;
   const hasRival = Boolean(rivalData && rivalData.found);
@@ -544,6 +560,7 @@ document.querySelectorAll('[data-ask-example]').forEach((b) => b.addEventListene
 }));
 setMode(pageParams.get('vs') ? 'vs' : pageParams.get('q') && !pageParams.get('ask') ? 'single' : 'ask');
 renderRecent();
+loadWeek();
 if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '', pageParams.get('ask') || '');
 
 
