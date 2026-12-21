@@ -27,7 +27,7 @@ function showError(message, retry) {
 async function fetchDiagnosis(query) {
   let response;
   try {
-    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=6`, {
+    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=7`, {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {

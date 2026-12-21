@@ -164,14 +164,14 @@ export function seatCard(data) {
     const owner = seat.state === 'ours'
       ? `${escapeHtml(data.brand)}가 답변 ${seat.answers}개 중 ${seat.ourCount}개에 나와요.`
       : seat.topBrand
-        ? `지금 가장 많이 앉은 가게는 ${escapeHtml(seat.topBrand)}예요. 답변 ${seat.answers}개 중 ${seat.topCount}개, ${pct}%예요.`
+        ? `지금 가장 많이 나온 이름은 ${escapeHtml(seat.topBrand)}예요. 답변 ${seat.answers}개 중 ${seat.topCount}개, ${pct}%예요.`
         : `답변 ${seat.answers}개를 확인했어요.`;
     const domains = (seat.topDomains || []).map((d) => d.domain).join(' · ');
     return `<article class="seat seat-${escapeHtml(seat.state)}">
       <div class="seat-head"><span class="seat-state">${escapeHtml(seat.stateLabel)}</span><span class="seat-chair" aria-hidden="true">🪑</span></div>
       <h3>“${escapeHtml(seat.text)}”</h3>
       <p>${owner}</p>
-      <p class="seat-meta">이 질문에 나온 가게 ${seat.distinctBrands}곳 · AI ${seat.modelCount || '-'}곳 답변 기준</p>
+      <p class="seat-meta">이 질문에 나온 이름 ${seat.distinctBrands}개 · AI ${seat.modelCount || '-'}곳 답변 기준</p>
       ${domains ? `<p class="seat-meta">AI가 참고한 곳: ${escapeHtml(domains)}</p>` : ''}
       <button type="button" class="seat-pick" data-seat-pick="${i}">${seat.state === 'ours' ? '이 자리 지키기' : '이 자리 노리기'}</button>
     </article>`;
@@ -213,7 +213,7 @@ export function challengeText(data, seat) {
   return [
     `${data.brand}의 이번 주 빈 의자 도전장`,
     `노릴 질문: “${seat.text}” (${seat.stateLabel})`,
-    seat.topBrand && seat.state !== 'ours' ? `지금 가장 많이 앉은 가게: ${seat.topBrand} · 답변 ${seat.answers}개 중 ${seat.topCount}개` : '',
+    seat.topBrand && seat.state !== 'ours' ? `지금 가장 많이 나온 이름: ${seat.topBrand} · 답변 ${seat.answers}개 중 ${seat.topCount}개` : '',
     `소개 글 제목: ${question}, ${data.brand}는 이렇게 답합니다`,
     '답안 틀: 한 줄 답 / 이유 3가지 / 위치·영업시간·대표 상품·가격 / 문의 방법',
     `${data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · ` : ''}출처: GenRank.com`,
