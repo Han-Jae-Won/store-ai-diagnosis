@@ -2,7 +2,7 @@
 
 손님이 AI에게 추천을 묻기 시작한 동네 가게 사장님이, 우리 가게가 AI 답에 나오는지 1분 만에 확인하는 서비스입니다.
 
-- 배포 주소: https://ai-recommendation-diagnosis.vercel.app
+- 배포 주소: https://store-ai-diagnosis-111-40b9.vercel.app
 - 로그인·회원가입 없이 바로 쓸 수 있습니다.
 - 가게 이름을 넣고 **진단서 받기**를 누르면 끝입니다.
 
@@ -71,8 +71,8 @@ Node.js 18 이상이 필요합니다. 따로 설치할 패키지는 없습니다
 
 ```bash
 # 1. 내려받기
-git clone https://github.com/Han-Jae-Won/ai-recommendation-diagnosis.git
-cd ai-recommendation-diagnosis
+git clone https://github.com/Han-Jae-Won/store-ai-diagnosis.git
+cd store-ai-diagnosis
 
 # 2. API 키 설정
 # 키는 https://www.genrank.com/api-key 에서 발급받습니다.
