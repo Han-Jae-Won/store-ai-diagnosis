@@ -1,7 +1,7 @@
 import { escapeHtml, weekLabel, deltaHtml, personaOf, snapshotOf, sourceText, weekTag } from './js/format.js';
 import { loadRecent, saveRecentName, planKey, loadPlan, savePlan } from './js/storage.js';
 import { jumpNav, summaryText, onePageReport, metricLine, customerQuestionCard, matchCustomerQuestion, modeSwitch } from './js/components.js';
-import { fillAnswers, battleCard, fillBattle, draftForDiagnosis, bindCopyButtons, readLastVisit, revisitBanner, hasNewWeek, localFinderCard, bindLocalFinder } from './js/features.js';
+import { shareCanvas, fillAnswers, battleCard, fillBattle, draftForDiagnosis, bindCopyButtons, readLastVisit, revisitBanner, hasNewWeek, localFinderCard, bindLocalFinder } from './js/features.js';
 
 const form = document.getElementById('search-form');
 const input = document.getElementById('query');
@@ -66,7 +66,19 @@ function showError(message, retry) {
   showStatus(`<p>${escapeHtml(message)}</p><button type="button" class="retry" id="retry-button">다시 시도</button>`);
   document.getElementById('retry-button').addEventListener('click', retry);
 }
+// 같은 탭에서 다시 본 진단은 30분 동안 바로 보여 준다(뒤로 가기·다시 열기가 빨라지고 API 호출도 줄어든다).
+const SESSION_TTL_MS = 30 * 60 * 1000;
+function sessionKey(query) { return `diag-cache:v6:${query.trim().toLowerCase()}`; }
 async function fetchDiagnosis(query) {
+  try {
+    const hit = JSON.parse(sessionStorage.getItem(sessionKey(query)) || 'null');
+    if (hit && Date.now() - hit.at < SESSION_TTL_MS) return hit.data;
+  } catch { /* 저장소를 못 쓰면 서버에서 받는다 */ }
+  const data = await fetchDiagnosisFromServer(query);
+  try { sessionStorage.setItem(sessionKey(query), JSON.stringify({ at: Date.now(), data })); } catch { /* 무시 */ }
+  return data;
+}
+async function fetchDiagnosisFromServer(query) {
   let response;
   try {
     response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=6`, {
@@ -90,7 +102,7 @@ function rememberRecent(name) {
   renderRecent();
 }
 
-async function diagnose(brand, vs, ask) {
+async function diagnose(brand, vs, ask, { fromHistory = false } = {}) {
   const query = brand.trim(); if (!query) return;
   const rival = (vs || '').trim();
   const askText = (ask || '').trim();
@@ -119,12 +131,20 @@ async function diagnose(brand, vs, ask) {
     if (rivalData && rivalData.found) rememberRecent(rivalData.brand);
     render(data, rivalData, { ask: askText });
     const p = new URLSearchParams({ q: query }); if (rival) p.set('vs', rival); else if (askText) p.set('ask', askText);
-    history.replaceState(null, '', `?${p}`);
+    // 휴대폰 뒤로 가기로 첫 화면에 돌아올 수 있게 기록을 쌓는다.
+    if (!fromHistory && location.search !== `?${p}`) history.pushState(null, '', `?${p}`);
   } catch (e) {
-    showError(e.message || '연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.', () => diagnose(query, rival, askText));
+    showError(e.message || '연결이 원활하지 않아요. 잠시 뒤 다시 시도해 주세요.', () => diagnose(query, rival, askText, { fromHistory }));
   } finally { slowTimers.forEach(clearTimeout); submitButton.disabled = false; }
 }
 
+// 결과가 나오면 첫 제목으로 초점을 옮겨 키보드·화면 읽기 사용자도 바로 읽게 한다.
+function focusFirstHeading() {
+  const heading = resultBox.querySelector('.card h2');
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
 function renderRecent() {
   const items = loadRecent();
   if (!recentBox || !items.length) { if (recentBox) recentBox.hidden = true; return; }
@@ -398,6 +418,7 @@ function renderUnknown(data) {
     </div>`;
   statusBox.hidden = true; resultBox.hidden = false;
   resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  focusFirstHeading();
   bindCopyButtons(resultBox);
   document.getElementById('again-unknown').addEventListener('click', () => {
     input.value = ''; input.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -435,6 +456,7 @@ function render(data, rivalData, options = {}) {
   resultBox.innerHTML = html;
   statusBox.hidden = true; resultBox.hidden = false;
   if (!options.preserveScroll && !options.ask) resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!options.preserveScroll) focusFirstHeading();
   bindActionPlans(data, rivalData);
   bindCopyButtons(resultBox);
   if (hasRival && !options.preserveScroll) fillBattle(data, rivalData);
@@ -540,14 +562,7 @@ function downloadCard(data, rivalData) {
   x.fillStyle = '#5b6a7a'; x.font = '400 34px sans-serif';
   x.fillText(`${data.weekStart ? `${weekLabel(data.weekStart)} 주 확인 · ` : ''}출처: GenRank.com`, 72, 1240);
   x.fillText(location.host, 72, 1295);
-  c.toBlob(async (blob) => {
-    const file = new File([blob], `${data.brand}-AI진단서.png`, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: `${data.brand} AI 추천 진단서` }); return; } catch { /* 저장으로 전환 */ }
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-    URL.revokeObjectURL(a.href);
-  }, 'image/png');
+  shareCanvas(c, `${data.brand}-AI진단서.png`, `${data.brand} AI 추천 진단서`);
 }
 form.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -575,20 +590,32 @@ document.querySelectorAll('[data-ask-example]').forEach((b) => b.addEventListene
   const [a, q] = b.dataset.askExample.split('|'); diagnose(a, '', q);
 }));
 setMode(pageParams.get('vs') ? 'vs' : pageParams.get('q') && !pageParams.get('ask') ? 'single' : 'ask');
-function openLocalFinder() {
+function openLocalFinder({ fromHistory = false } = {}) {
   resultBox.innerHTML = `${localFinderCard({ query: input.value.trim(), standalone: true })}
     <div class="share-row"><button type="button" id="local-back">가게 이름으로 진단하기</button></div>`;
   statusBox.hidden = true; resultBox.hidden = false;
   resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  focusFirstHeading();
   bindLocalFinder({ weekStart: knownWeekStart });
   document.getElementById('local-back').addEventListener('click', () => { input.focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  history.replaceState(null, '', '?local=1');
+  if (!fromHistory && location.search !== '?local=1') history.pushState(null, '', '?local=1');
 }
 document.getElementById('open-local')?.addEventListener('click', openLocalFinder);
 renderRecent();
 loadWeek();
-if (pageParams.get('local')) openLocalFinder();
-if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '', pageParams.get('ask') || '');
+if (pageParams.get('local')) openLocalFinder({ fromHistory: true });
+function showHome() {
+  resultBox.hidden = true; statusBox.hidden = true; resultBox.innerHTML = '';
+  window.scrollTo({ top: 0 });
+  renderRecent();
+}
+window.addEventListener('popstate', () => {
+  const params = new URLSearchParams(location.search);
+  if (params.get('q')) diagnose(params.get('q'), params.get('vs') || '', params.get('ask') || '', { fromHistory: true });
+  else if (params.get('local')) openLocalFinder({ fromHistory: true });
+  else showHome();
+});
+if (pageParams.get('q')) diagnose(pageParams.get('q'), pageParams.get('vs') || '', pageParams.get('ask') || '', { fromHistory: true });
 
 
 const helpDialog = document.querySelector('#help-dialog');

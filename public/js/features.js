@@ -61,7 +61,14 @@ export async function fillAnswers(box, slug, store, weekStart) {
     const q = questions[0];
     box.innerHTML = `<h3 class="question-subtitle">AI ${q.answers.length}곳은 이렇게 답했어요</h3>
       ${answerBubbles(q.answers, store)}
-      <p class="trend-caption">이 질문의 최근 측정: ${escapeHtml(weekTag(q.weekStart || weekStart) || '확인 중')} · 숫자는 그 AI가 꼽은 순서 · 출처: GenRank.com</p>`;
+      <p class="trend-caption">이 질문의 최근 측정: ${escapeHtml(weekTag(q.weekStart || weekStart) || '확인 중')} · 숫자는 그 AI가 꼽은 순서 · 출처: GenRank.com</p>
+      ${q.answers.length ? '<button type="button" class="share-answers">📤 이 결과를 이미지로 공유하기</button>' : ''}`;
+    box.querySelector('.share-answers')?.addEventListener('click', async (e) => {
+      const button = e.currentTarget;
+      const canvas = answerCardCanvas({ question: q.text, answers: q.answers, store, weekStart: q.weekStart || weekStart });
+      const result = await shareCanvas(canvas, `${store.brand || store.name}-AI-답-비교.png`, `AI ${q.answers.length}곳에 물어봤더니`);
+      button.textContent = result === 'saved' ? '이미지를 저장했어요 ✓' : result === 'shared' ? '공유했어요 ✓' : '📤 이 결과를 이미지로 공유하기';
+    });
   } catch (e) {
     const id = `retry-${slug.replace(/[^a-z0-9]/gi, '')}`;
     box.innerHTML = errorNote(e.message, id);
@@ -367,4 +374,93 @@ async function showLocal(region, category, rawQuery, weekStart, regionInfo) {
 function sourceLine(weekStart) {
   const tag = weekTag(weekStart);
   return tag ? `${tag} · 출처: GenRank.com` : '출처: GenRank.com';
+}
+
+// ---------- 이미지 공유 ----------
+// 휴대폰에서는 공유 창(카카오톡 등)을 열고, 안 되면 PNG로 저장한다.
+export function shareCanvas(canvas, fileName, title) {
+  return new Promise((resolve) => {
+    canvas.toBlob(async (blob) => {
+      if (!blob) return resolve('fail');
+      const file = new File([blob], fileName, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title }); return resolve('shared'); } catch (e) {
+          if (e && e.name === 'AbortError') return resolve('cancelled');
+        }
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = fileName; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      resolve('saved');
+    }, 'image/png');
+  });
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  let cur = '';
+  for (const ch of String(text)) {
+    if (ctx.measureText(cur + ch).width > maxWidth && cur) { lines.push(cur); cur = ''; }
+    cur += ch;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// 「AI ○곳에 물어봤더니」 카드: 손님 질문 하나에 AI마다 꼽은 가게를 말풍선으로 그린다.
+export function answerCardCanvas({ question, answers, store, weekStart }) {
+  const W = 1080, H = 1350, P = 64;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const font = (w, s) => `${w} ${s}px "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  const brand = store.brand || store.name;
+  const list = (answers || []).slice(0, 8);
+  const hit = list.filter((a) => a.names.some((n) => isSameStore(n, store))).length;
+  x.fillStyle = '#f7f5f0'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#0f6b4f'; x.font = font(800, 34); x.fillText(`손님이 AI ${list.length}곳에 물어봤더니`, P, 104);
+  x.fillStyle = '#17202b'; x.font = font(800, 50);
+  let y = 178;
+  for (const line of wrapText(x, `“${question}”`, W - P * 2).slice(0, 2)) { x.fillText(line, P, y); y += 64; }
+  roundRect(x, P, y, W - P * 2, 104, 22); x.fillStyle = hit ? '#0f6b4f' : '#d84a3a'; x.fill();
+  const banner = `${list.length}곳 중 ${hit}곳이 ${josa(brand, '을/를')} 꼽았어요`;
+  let size = 44;
+  x.font = font(800, size);
+  while (size > 26 && x.measureText(banner).width > W - P * 2 - 64) { size -= 2; x.font = font(800, size); }
+  x.fillStyle = '#fff';
+  x.fillText(wrapText(x, banner, W - P * 2 - 64)[0], P + 32, y + 52 + size / 2);
+  y += 136;
+  const cols = 2, gap = 20, bw = (W - P * 2 - gap) / cols;
+  const rows = Math.ceil(list.length / cols);
+  const bh = Math.min(232, (H - y - 130 - gap * (rows - 1)) / Math.max(rows, 1));
+  list.forEach((a, i) => {
+    const bx = P + (i % cols) * (bw + gap), by = y + Math.floor(i / cols) * (bh + gap);
+    const mine = a.names.find((n) => isSameStore(n, store));
+    roundRect(x, bx, by, bw, bh, 22);
+    x.fillStyle = mine ? '#e8f5ee' : '#ffffff'; x.fill();
+    x.lineWidth = mine ? 5 : 2; x.strokeStyle = mine ? '#0f6b4f' : '#e4ded2'; x.stroke();
+    x.fillStyle = '#17202b'; x.font = font(800, 28); x.fillText(a.ai, bx + 24, by + 46);
+    x.font = font(500, 26);
+    const top = a.names.slice(0, 3);
+    if (mine && !top.includes(mine)) top[2] = mine;
+    if (!top.length) { x.fillStyle = '#5b6a7a'; x.fillText('가게를 꼽지 않았어요', bx + 24, by + 92); }
+    top.forEach((n, k) => {
+      const ty = by + 88 + k * 36;
+      if (ty > by + bh - 14) return;
+      const label = `${n.rank ?? k + 1}. ${n.name}`;
+      const text = wrapText(x, label, bw - 60)[0];
+      if (n === mine) { x.fillStyle = '#ffe58a'; x.fillRect(bx + 20, ty - 27, x.measureText(text).width + 10, 36); }
+      x.fillStyle = n === mine ? '#17202b' : '#3c4a58'; x.font = font(n === mine ? 800 : 500, 26);
+      x.fillText(text, bx + 25, ty);
+    });
+    if (mine) { x.fillStyle = '#0f6b4f'; x.font = font(800, 30); x.fillText('✔', bx + bw - 52, by + 48); }
+  });
+  x.fillStyle = '#5b6a7a'; x.font = font(500, 28);
+  x.fillText(`${weekTag(weekStart) || '최근 측정'} · 출처: GenRank.com`, P, H - 76);
+  x.fillText(`${location.host} · 우리 가게도 확인해 보세요`, P, H - 36);
+  return c;
 }

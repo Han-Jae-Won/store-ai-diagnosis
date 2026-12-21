@@ -699,3 +699,8 @@ button:active { transform: scale(.98); }
   .place-bar { display: none; }
 }
 @media print { .draft, .local-entry, .battle-verdict .retry { display: none; } }
+
+.share-answers { margin-top: 12px; min-height: 48px; width: 100%; border: 2px solid var(--accent); border-radius: 12px; background: #fff; color: var(--accent); font: inherit; font-weight: 800; cursor: pointer; }
+.share-answers:hover { background: #f1f8f4; }
+.card h2:focus { outline: none; }
+.card h2:focus-visible { outline: 3px solid rgba(15,107,79,.35); outline-offset: 4px; border-radius: 6px; }
