@@ -385,7 +385,7 @@ function render(data, rivalData, options = {}) {
       if (!seat || !box) return;
       try { localStorage.setItem('seat-challenge', JSON.stringify({ brand: data.brand, slug: seat.slug, text: seat.text, weekStart: data.weekStart, pickedAt: new Date().toISOString() })); } catch { /* 무시 */ }
       box.innerHTML = challengeHtml(data, seat);
-      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (!button.dataset.auto) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       const poster = box.querySelector('[data-poster-challenge]');
       if (poster) poster.addEventListener('click', () => downloadChallengePoster(data, seat));
       const copy = box.querySelector('[data-copy-challenge]');
@@ -395,7 +395,9 @@ function render(data, rivalData, options = {}) {
       });
     });
   });
-  document.getElementById('print-report').addEventListener('click', () => window.print());
+  const firstPick = document.querySelector('[data-seat-pick="0"]');
+  if (firstPick) { firstPick.dataset.auto = '1'; firstPick.click(); }
+  document.getElementById('print-report')?.addEventListener('click', () => window.print());
   document.querySelectorAll('[data-copy-pack]').forEach((button) => {
     button.addEventListener('click', async () => {
       const item = contentPackItems(data)[Number(button.dataset.copyPack)];
