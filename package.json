@@ -1,1 +1,15 @@
-{"description":"AI가 우리 가게를 왜 추천 안 할까? GenRank 데이터 기반 AI 추천 진단서","engines":{"node":">=18"},"name":"genrank-diagnosis","private":true,"scripts":{"dev":"node scripts/dev-server.js","start":"node scripts/dev-server.js","test":"node --test"},"version":"0.1.0"}
+{
+  "description": "AI가 우리 가게를 왜 추천 안 할까? GenRank 데이터 기반 AI 추천 진단서",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "genrank-diagnosis",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "start": "node scripts/dev-server.js",
+    "test": "node --test",
+    "check": "bash scripts/check-secrets.sh && node scripts/check-syntax.mjs && node --test"
+  },
+  "version": "0.1.0"
+}

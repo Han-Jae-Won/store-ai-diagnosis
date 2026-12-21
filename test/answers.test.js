@@ -9,7 +9,7 @@ const results = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/result
 const regions = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/regions.json'), 'utf8'));
 const { simplifyAnswers, placesFromResults, sourcesFromResults, answerLabel, isPlace } = require('../lib/answers');
 
-test('AI 여섯 곳의 답을 서비스 이름으로 나눠 보여 준다', () => {
+test('AI마다 한 답을 서비스 이름으로 나눠 보여 준다', () => {
   const answers = simplifyAnswers(results);
   assert.deepEqual(answers.map((a) => a.ai), ['네이버 AI 브리핑', '네이버 AI탭', 'ChatGPT', '구글 AI 개요', 'Gemini', 'Claude']);
   const gpt = answers.find((a) => a.ai === 'ChatGPT');
