@@ -462,7 +462,8 @@ export function answerCardCanvas({ question, answers, store, weekStart }) {
       const ty = by + 88 + k * 36;
       if (ty > by + bh - 14) return;
       const label = `${n.rank ?? k + 1}. ${n.name}`;
-      const text = wrapText(x, label, bw - 60)[0];
+      const lines = wrapText(x, label, bw - 76);
+      const text = lines.length > 1 ? `${lines[0]}…` : lines[0];
       if (n === mine) { x.fillStyle = '#ffe58a'; x.fillRect(bx + 20, ty - 27, x.measureText(text).width + 10, 36); }
       x.fillStyle = n === mine ? '#17202b' : '#3c4a58'; x.font = font(n === mine ? 800 : 500, 26);
       x.fillText(text, bx + 25, ty);
