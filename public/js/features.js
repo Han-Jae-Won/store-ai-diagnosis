@@ -114,6 +114,7 @@ export function battleCard(ours, rival) {
   return `<article class="card battle-card" id="battle"><p class="report-kicker">질문 자리 싸움</p>
     <h2>${relevantCount ? '우리 업종에서 ' : ''}${escapeHtml(josa(rival.brand, '이/가'))} 이긴 질문 ${relevantCount || lost.length}개</h2>
     ${relevantCount && lost.length > relevantCount ? `<p class="battle-kept">다른 업종 질문 ${lost.length - relevantCount}개는 우리 가게와 거리가 있어 뺐어요.</p>` : ''}
+    ${!relevantCount ? `<p class="battle-note">✔ <strong>우리 업종 질문에서 빼앗긴 자리는 없어요.</strong> 아래는 ${escapeHtml(josa(rival.brand, '이/가'))} 강한 다른 업종 질문이에요. 같은 업종 가게와 비교하면 더 쓸모 있는 결과가 나와요.</p>` : ''}
     <p class="card-help">손님이 이렇게 물으면 AI는 ${escapeHtml(josa(rival.brand, '을/를'))} 꼽고 ${escapeHtml(josa(ours.brand, '은/는'))} 꼽지 않았어요. 어느 AI가 무엇을 보고 꼽았는지 보면 먼저 할 일이 보여요.</p>
     <div class="battle-verdict" id="battle-verdict">${loadingNote('근거가 된 곳을 모으는 중…')}</div>
     <ol class="battle-list">${items}</ol>${keptLine}</article>`;

@@ -92,4 +92,8 @@ test('검색 결과가 입력과 다른 가게면 고르지 않는다', () => {
   assert.equal(pickEntity(list, 'olive young').id, 'b');
   assert.equal(pickEntity(list, '스타벅스').id, 'c');
   assert.equal(pickEntity([], '아무거나'), null);
+  // 검색이 소리·별칭으로 찾았다고 알려 주면 이름 글자가 달라도 받는다.
+  assert.equal(pickEntity([{ id: 'n', name: 'Netflix', match: { kind: 'sound', score: 0.9 } }], '넷플릭스').id, 'n');
+  // 뜻만 비슷한(semantic) 결과는 이름이 닮지 않으면 버린다.
+  assert.equal(pickEntity([{ id: 'p', name: '필오카페', match: { kind: 'semantic', score: 0.7 } }], '광주 우리동네카페'), null);
 });

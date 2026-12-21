@@ -68,7 +68,7 @@ function showError(message, retry) {
 }
 // 같은 탭에서 다시 본 진단은 30분 동안 바로 보여 준다(뒤로 가기·다시 열기가 빨라지고 API 호출도 줄어든다).
 const SESSION_TTL_MS = 30 * 60 * 1000;
-function sessionKey(query) { return `diag-cache:v6:${query.trim().toLowerCase()}`; }
+function sessionKey(query) { return `diag-cache:v7:${query.trim().toLowerCase()}`; }
 async function fetchDiagnosis(query) {
   try {
     const hit = JSON.parse(sessionStorage.getItem(sessionKey(query)) || 'null');
@@ -81,7 +81,7 @@ async function fetchDiagnosis(query) {
 async function fetchDiagnosisFromServer(query) {
   let response;
   try {
-    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=6`, {
+    response = await fetch(`/api/diagnose?q=${encodeURIComponent(query)}&v=7`, {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {

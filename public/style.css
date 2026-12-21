@@ -704,3 +704,4 @@ button:active { transform: scale(.98); }
 .share-answers:hover { background: #f1f8f4; }
 .card h2:focus { outline: none; }
 .card h2:focus-visible { outline: 3px solid rgba(15,107,79,.35); outline-offset: 4px; border-radius: 6px; }
+.battle-note { margin: 6px 0 10px; padding: 10px 14px; border-radius: 12px; background: #f1f8f4; color: var(--accent); font-size: 14px; }
