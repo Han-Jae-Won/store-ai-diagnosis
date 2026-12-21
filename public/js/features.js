@@ -299,8 +299,7 @@ export async function bindLocalFinder({ weekStart } = {}) {
       .find((r) => [r.name, ...(r.aliases || [])].some((x) => norm(x).length >= 2 && q.includes(norm(x))));
     if (hit) {
       regionSel.value = hit.slug;
-      const cat = hit.categories.find((c) => norm(c.name).length >= 2 && q.includes(norm(c.name)));
-      fillCategories(cat && cat.key);
+      fillCategories(guessCategory(hit.categories, q));
     }
   }
   const run = () => { if (regionSel.value && catSel.value) showLocal(regionSel.value, catSel.value, query, weekStart, regions.find((r) => r.slug === regionSel.value)); };
@@ -316,6 +315,17 @@ function storeNameOnly(query, region, categoryName) {
   for (const w of words) name = name.split(w).join(' ');
   name = name.replace(/\s+/g, ' ').trim();
   return name.length >= 2 ? name : String(query || '').trim();
+}
+// “카페 및 베이커리”처럼 묶인 업종 이름은 낱말로 나눠, 입력에 가장 길게 들어 있는 업종을 고른다.
+export function guessCategory(categories, q) {
+  let best = null;
+  for (const c of categories) {
+    for (const word of String(c.name).split(/\s*(?:및|·|,|\/)\s*|\s+/)) {
+      const w = norm(word);
+      if (w.length >= 2 && q.includes(w) && (!best || w.length > best.len)) best = { key: c.key, len: w.length };
+    }
+  }
+  return best && best.key;
 }
 async function showLocal(region, category, rawQuery, weekStart, regionInfo) {
   const out = document.getElementById('local-result');

@@ -23,3 +23,11 @@ test('받침에 맞춰 조사를 붙인다', () => {
   assert.equal(josa('카페', '은/는'), '카페는');
   assert.equal(josa('미용실', '이에요/예요'), '미용실이에요');
 });
+import { guessCategory } from '../public/js/features.js';
+test('입력한 이름에서 업종을 낱말로 짐작한다', () => {
+  const cats = [{ key: 'study', name: '스터디카페 및 독서실' }, { key: 'cafe', name: '카페 및 베이커리' }, { key: 'pet', name: '반려동물 미용' }, { key: 'hair', name: '미용실' }];
+  assert.equal(guessCategory(cats, '광주우리동네카페'), 'cafe');
+  assert.equal(guessCategory(cats, '강남헤어미용실'), 'hair');
+  assert.equal(guessCategory(cats, '서면스터디카페'), 'study');
+  assert.equal(guessCategory(cats, '햇살치과'), null);
+});
